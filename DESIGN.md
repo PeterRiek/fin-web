@@ -360,6 +360,127 @@ selects it, all without leaving the transaction form.
 
 ---
 
+# Visual style
+
+## Theme
+
+Both light and dark, following `prefers-color-scheme` by default with an
+in-app toggle to override (stamps `data-theme` on the root element).
+
+## Color tokens
+
+Base palette (given):
+
+| Token | Light | Dark |
+|---|---|---|
+| `--text` | `#1a1914` | `#ebeae5` |
+| `--background` | `#eeede7` | `#181711` |
+| `--primary` | `#4d4733` | `#ccc6b3` |
+| `--secondary` | `#bcb494` | `#6b6343` |
+| `--accent` | `#887d4e` | `#b1a677` |
+
+Usage guidance: `--text`, `--primary`, and `--accent` all have enough
+contrast against `--background` to use as text/icon color. `--secondary` does
+not (it's close in lightness to `--background` in light mode, and to
+`--text` in dark mode) — reserve it for fills, borders, and muted/disabled
+states, not standalone foreground text.
+
+- `--primary` — headings, primary buttons, active nav state.
+- `--accent` — links, secondary buttons, focus rings, selected states.
+- `--secondary` — card borders, dividers, input backgrounds, disabled
+  controls, chip/pill backgrounds.
+- `--background` / `--text` — page background and default foreground.
+
+Added semantic pair, for amounts and balances only (not used anywhere else
+in the UI, so the neutral palette stays dominant):
+
+| Token | Light | Dark |
+|---|---|---|
+| `--positive` (income / "is owed") | `#3f7d4a` | `#7cbf87` |
+| `--negative` (expense / "owes") | `#a83e3e` | `#d98080` |
+
+## Avatar palette
+
+Person/user initials-circles need more distinct hues than the 5 base tokens
+provide, so avatars draw from a small extended set in the same muted/earthy
+family (deterministically hashed from name/id → always the same color for
+the same person):
+
+| Name | Light | Dark |
+|---|---|---|
+| Olive (= `--accent`) | `#887d4e` | `#b1a677` |
+| Terracotta | `#a8623f` | `#cf9575` |
+| Sage | `#6f8060` | `#9fb38c` |
+| Slate | `#5b6b73` | `#93a3ab` |
+| Ochre | `#a9832f` | `#d1b164` |
+| Plum | `#8a5a6b` | `#bb8fa0` |
+
+Initials text: white on light-theme swatches, `--background` (dark) on
+dark-theme swatches — both sets are mid-toned enough that a single fixed
+text color per theme stays readable across all six.
+
+Category pills intentionally do **not** use this hashed-color system (would
+compete visually with avatars) — they're neutral: `--secondary` background,
+`--primary` text, same in both themes.
+
+## Typography
+
+System font stack (native feel, zero load cost):
+`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`.
+
+Amounts use `font-variant-numeric: tabular-nums` everywhere (card rows,
+balances) so figures align in a column instead of jittering with
+proportional digit widths.
+
+| Role | Size / line-height | Weight |
+|---|---|---|
+| Page title | 28px / 1.2 | 600 |
+| Section header | 20px / 1.3 | 600 |
+| Card title | 16px / 1.4 | 500 |
+| Body | 15px / 1.5 | 400 |
+| Meta (date, caption) | 13px / 1.4 | 400, `--secondary`-on-fill or muted `--text` |
+| Amount, card row | 16px / 1.2 | 600, tabular-nums |
+| Amount, balance summary | 30px / 1.2 | 600, tabular-nums |
+
+## Spacing & density
+
+Comfortable density, 4px base unit: `4 · 8 · 12 · 16 · 24 · 32 · 48`.
+
+- Card padding: 16px (mobile) / 20px (desktop).
+- Gap between list rows: 12px.
+- Gap between page sections: 24–32px.
+- Minimum tap target: 44×44px on all interactive elements (buttons, chips,
+  card rows) — comfortable density is partly *for* mobile touch accuracy.
+
+## Shape
+
+Soft rounded, per the card/chip vocabulary already used throughout:
+
+- Buttons, inputs: 8px radius.
+- Cards, modals (desktop dialog): 12px radius.
+- Chips, pills, tags, avatars: fully rounded (`9999px`).
+
+## Elevation
+
+Flat by default (the palette is matte/earthy, not glossy) — shadows appear
+only where something floats above content:
+
+- Modal/dialog (desktop): `0 8px 30px rgba(0,0,0,.12)` light /
+  `rgba(0,0,0,.45)` dark.
+- Dropdown/popover: `0 2px 8px rgba(0,0,0,.08)` light / `rgba(0,0,0,.3)`
+  dark.
+- Cards: no shadow, a 1px `--secondary` border instead — keeps lists calm at
+  comfortable density.
+
+## Iconography
+
+Line icons, ~1.5–2px stroke, no fill — matches the soft-rounded, muted
+aesthetic better than filled/glyph icons. (Lucide is a good default source:
+open-source, consistent stroke weight, broad coverage of what this app needs
+— arrows for transfer, tag for category, users for split, etc.)
+
+---
+
 ## Categories
 
 No dedicated screen. Categories are global or, in the transaction form's
