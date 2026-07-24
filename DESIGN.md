@@ -238,6 +238,128 @@ Used in: `/spaces/[spaceId]/balances`, `/persons/[personId]/balances`. From
 
 ---
 
+# Modals & forms
+
+## Modal shell
+
+Applies to every `(modal)` route in the route map (`/spaces/new`,
+`/spaces/[spaceId]/transactions/new`,
+`/spaces/[spaceId]/transactions/[transactionId]`,
+`/persons/[personId]/accounts/new`, add-person/add-user flows).
+
+- **< 640px (mobile)**: full-screen sheet, slides up from the bottom, covers
+  the viewport. Top-right exit button (X). No backdrop needed since it's
+  full-screen.
+- **≥ 640px (desktop)**: centered dialog, max-width ~480–560px, dimmed
+  backdrop. Same exit button position (top-right) so the control doesn't move
+  between breakpoints.
+- **Closing with unsaved changes**: confirm-discard prompt if any field was
+  touched; closing an untouched (pristine) form closes immediately.
+- **Submit button**: disabled until the form is valid; shows a loading state
+  during the request; on a `4xx` error, surface `detail` inline above the
+  submit button (or per-field for `422`'s `loc`-addressed errors) rather than
+  a generic toast, since the API's error shapes are field-addressable.
+
+## New transaction — `/spaces/[spaceId]/transactions/new`
+
+Tab switcher on top: **Expense / Income / Transfer**. One shared modal, tab
+swaps the field set below. Bottom-anchored **Add transaction** submit button.
+
+### Split editor (Expense → "split with others")
+
+The core splitter UX. Each row: **person | account | share amount**.
+
+- **Payer auto-included**: choosing "paid by: Alice" auto-adds Alice as the
+  first split row. She can be removed from the split (e.g. she paid for
+  others only, doesn't own a share) without changing the "paid by" field
+  itself.
+- **Add person** button appends a new row (share defaults to `0`).
+- **Split equally** button (re-)fills every current row's share with
+  `total ÷ row count`. This is a one-time manual action, not automatic — it
+  does not re-fire when a row is later added/removed or edited; rows can also
+  be typed into directly at any time (custom amounts), so equal and custom
+  are really the same editor, just with a shortcut button.
+- **No auto-rebalancing**: adding/removing a row never recalculates other
+  rows. A running summary line shows `Remaining: €X.XX` (or `Over by €X.XX`
+  in red) = total − sum(shares). Submit is disabled while this is nonzero.
+- **Contribution math on submit** (per the API's `real_amount`/
+  `liability_amount` split, see Frontend Guide): for the *paid-by* account,
+  `real_amount = -total`; every other participant account's `real_amount =
+  0`. For every row in the split list (payer included, if still present),
+  `liability_amount = paid_i - share_i`, where `paid_i` is `total` for the
+  payer's account and `0` for everyone else, and `share_i` is that row's
+  entered amount (`0` if a person isn't in the split list — e.g. a payer
+  removed from their own split). This is what makes the payer's liability
+  come out as "what they fronted minus their own share" and everyone else's
+  as "minus their share," summing to zero.
+- Flow on submit: `POST /transactions` (bare) → one `POST
+  /transactions/{id}/contributions` per row.
+
+### Income
+
+No split editor (matches the existing sketch — income isn't split in v1):
+title, amount | date, received by | account, expandable description &
+category. Single call: `POST /accounts/{account_id}/transactions`.
+
+### Transfer
+
+title, amount | date, **From: sender | account**, **To: recipient |
+account**, checkbox *"Settles a debt"*, expandable description & category.
+Maps directly onto `POST /accounts/{from_account_id}/transfers` (`From` is
+the account the request is made against, `To` is `to_account_id`, the
+checkbox is `affects_balance`).
+
+## Transaction detail / edit — `/spaces/[spaceId]/transactions/[transactionId]`
+
+**View mode**: read-only rendering of the same fields as the matching
+new-transaction tab (detected via `type` + whether `linked_transaction_id` is
+set), plus the full contributions list if split (person, share, who paid).
+Top-right: exit (X) and edit (pencil) buttons.
+
+**Edit mode**: same field layout/validation as "new," pre-filled. Saving a
+split diffs the participant list against the existing contributions (`PUT`
+changed rows, `POST` added rows, `DELETE` removed rows) rather than
+recreating the transaction.
+
+- **Transfers are not fully re-editable**: because a transfer is two
+  separately-stored linked transactions, changing its amount or accounts here
+  would desync the two legs. Edit mode for a transfer leg only allows
+  `title`/`description`/`category` changes; changing amount, From, or To
+  requires deleting and recreating the transfer.
+
+## New space — `/spaces/new`
+
+`name` (required), `description` (optional). Submit → `POST /spaces`,
+navigate to the new `/spaces/[spaceId]`.
+
+## New account — `/persons/[personId]/accounts/new`
+
+`name` (required, e.g. "Cash", "Joint card"). Submit → `POST /accounts` with
+this `person_id`.
+
+## Add person — `/spaces/[spaceId]/members`
+
+Single search field: type a name → matches against existing linked-elsewhere
+persons (autocomplete) or offers "Create '<typed name>'" if no match.
+Selecting an existing person calls `POST /spaces/{id}/persons?person_id=`;
+creating one chains `POST /persons` → `POST /spaces/{id}/persons?person_id=`
+so the UI never shows an unlinked (invisible) Person state.
+
+## Add user — `/spaces/[spaceId]/members`
+
+Numeric `user_id` input + add button (owner only) → `POST
+/spaces/{id}/users?user_id=`. Literal add-by-ID, per the API's current lack
+of a username/email lookup endpoint.
+
+## Category quick-add
+
+Inline in the "description & category" expandable of the transaction form: a
+tag-style multi-select that also accepts free text — typing a name with no
+match shows "Create '<typed name>'", which calls `POST /categories` then
+selects it, all without leaving the transaction form.
+
+---
+
 ## Categories
 
 No dedicated screen. Categories are global or, in the transaction form's
