@@ -156,6 +156,88 @@ Create-account form: `name`. Linked to this person.
 
 ---
 
+# Components
+
+## Transaction card
+
+Used in: space overview (recent), `/spaces/[spaceId]/transactions`, person
+overview (recent), `/persons/[personId]/transactions`. Backed by
+`TransactionDetailOut` everywhere now (contributions + categories included on
+every list endpoint), so the card is identical regardless of which screen
+renders it.
+
+```
+[avatars]  Title                              -12,50 €
+           [Category pill]  ·  24 Jul          ⇄ split (+2)
+```
+
+- **Amount**: `abs(sum(contributions[].real_amount))`. Not a raw field —
+  derived, since a split expense has one payer leg and N zero/offsetting
+  legs.
+- **Sign / color**: negative sum → red, "−" prefix (expense); positive sum →
+  green, "+" prefix (income).
+- **Transfer override**: if `linked_transaction_id` is set, this leg is one
+  side of a transfer — render it neutral (no red/green, a `⇄` icon instead of
+  the amount sign) rather than as an expense/income, even though its
+  underlying `type` is technically one of the two.
+- **Payer/receiver avatar**: the contribution(s) with nonzero `real_amount` —
+  usually one. Shown as the primary (leftmost, largest) avatar.
+- **Split indicator**: shown only when `contributions.length > 1`. Small
+  stack of overlapping initials-avatars, one per `contribution.person_name`,
+  max 3 visible + `+N` overflow.
+- **Category pill**: first entry in `categories[]`, name as a small colored
+  tag; `+N` appended if more than one category is linked.
+- **Date**: `date`, not `created_at`.
+- Tapping the card opens `/spaces/[spaceId]/transactions/[transactionId]`
+  (from a person's list, this still navigates into the transaction's space,
+  per the person-transactions screen note above).
+
+## Person / user avatar
+
+Shared primitive used everywhere a person or user appears (cards, chips,
+balances): a circle with initials (first letters of first two words of the
+name), background color deterministically hashed from the name/id so the
+same person always gets the same color without needing a stored avatar
+field.
+
+## Person chip (compact)
+
+Used in: space overview "Persons" row (`(Alice) (Bart) (Carl)`). Avatar +
+name only, pill-shaped, tap navigates to `/persons/[personId]`.
+
+## Person card (full)
+
+Used in: `/spaces/[spaceId]/members` (Persons section). Avatar, name, and an
+unlink action (removes this person from the space only — `Person` row itself
+survives, per the API's unlink-not-delete semantics).
+
+## User card
+
+Used in: `/spaces/[spaceId]/members` (Users section). Avatar, `username`,
+`email`, and a remove action — hidden/disabled for the space owner's own
+card, since the owner can't be removed via that endpoint.
+
+## Account chip
+
+Used in: person overview ("Accounts: (DKB) (Comdirect)") and
+`/persons/[personId]/accounts`. Name + cash balance (`GET
+/accounts/{id}/balance`, fetched per account — a person has few accounts, so
+this is cheap unlike the transaction-list case). Balance colored red/green by
+sign.
+
+## Space card
+
+Used in: `/spaces` overview list. From `SpaceSummaryOut`: name, description,
+`member_count`, `transaction_count`. Tap navigates to `/spaces/[spaceId]`.
+
+## Balance row
+
+Used in: `/spaces/[spaceId]/balances`, `/persons/[personId]/balances`. From
+`PersonBalanceOut` (space) or the person's own IOU list: avatar, name,
+`net_balance` — green "is owed €X" if positive, red "owes €X" if negative.
+
+---
+
 ## Categories
 
 No dedicated screen. Categories are global or, in the transaction form's

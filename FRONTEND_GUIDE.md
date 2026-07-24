@@ -171,8 +171,8 @@ across spaces you share with them).
 | `GET /spaces/{id}/persons` | — | `PersonOut[]` | persons linked here |
 | `POST /spaces/{id}/persons` | query `person_id` | `201` `PersonSpaceOut` | any member; links an existing person |
 | `DELETE /spaces/{id}/persons/{person_id}` | — | `204` | any member; unlink only |
-| `GET /spaces/{id}/transactions` | — | `TransactionOut[]` | |
-| `GET /spaces/{id}/overview` | — | `SpaceOverviewOut` | users, persons, counts, 5 most recent transactions |
+| `GET /spaces/{id}/transactions` | — | `TransactionDetailOut[]` | with contributions + categories |
+| `GET /spaces/{id}/overview` | — | `SpaceOverviewOut` | users, persons, counts, 5 most recent transactions (each a `TransactionDetailOut`, with contributions + categories) |
 | `GET /spaces/{id}/balances` | — | `PersonBalanceOut[]` | per-person IOU, this space only |
 
 ### Persons (`/split/persons`)
