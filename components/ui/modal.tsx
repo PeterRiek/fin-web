@@ -6,8 +6,9 @@ import { X } from "lucide-react";
 
 /**
  * Full-screen sheet on mobile, centered dialog on desktop (>=640px), per
- * DESIGN.md's Modal shell spec. `router.back()` both closes the modal and,
- * for intercepted routes, restores the underlying list URL.
+ * DESIGN.md's Modal shell spec. Dimmed backdrop at all breakpoints.
+ * `router.back()` both closes the modal and, for intercepted routes,
+ * restores the underlying list URL.
  */
 export function Modal({
   title,
@@ -34,7 +35,7 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <div
-        className="absolute inset-0 hidden bg-text/40 sm:block"
+        className="absolute inset-0 bg-text/40"
         onClick={close}
         aria-hidden
       />

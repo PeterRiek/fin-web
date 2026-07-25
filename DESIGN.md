@@ -248,8 +248,8 @@ Applies to every `(modal)` route in the route map (`/spaces/new`,
 `/persons/[personId]/accounts/new`, add-person/add-user flows).
 
 - **< 640px (mobile)**: full-screen sheet, slides up from the bottom, covers
-  the viewport. Top-right exit button (X). No backdrop needed since it's
-  full-screen.
+  the viewport. Top-right exit button (X). Dimmed backdrop behind it, same as
+  desktop — tapping it closes the modal.
 - **≥ 640px (desktop)**: centered dialog, max-width ~480–560px, dimmed
   backdrop. Same exit button position (top-right) so the control doesn't move
   between breakpoints.
