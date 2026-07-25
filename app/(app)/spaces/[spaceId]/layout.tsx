@@ -16,9 +16,9 @@ export default function SpaceLayout({
   const { data: space } = useSpace(spaceId);
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <SpaceTopbar spaceId={spaceId} spaceName={space?.name ?? "…"} />
-      <div className="flex-1 overflow-y-auto">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
       {modal}
     </div>
   );

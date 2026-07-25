@@ -13,27 +13,30 @@ export default function SpaceTransactionsPage() {
   const { data: transactions, isLoading, error } = useSpaceTransactions(spaceId);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-text">Transactions</h2>
+    <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
+      <div className="pt-6">
+        <h2 className="mb-6 text-lg font-semibold text-text">Transactions</h2>
+
+        {isLoading && <p className="text-secondary">Loading…</p>}
+        {error && <p className="text-negative">Could not load transactions.</p>}
+        {transactions && transactions.length === 0 && (
+          <p className="text-secondary">No transactions yet.</p>
+        )}
+
+        <div className="flex flex-col gap-2 pb-6">
+          {transactions?.map((tx) => (
+            <TransactionCard key={tx.id} tx={tx} spaceId={spaceId} />
+          ))}
+        </div>
+      </div>
+
+      <div className="sticky bottom-0 flex justify-center py-3">
         <Link
           href={`/spaces/${spaceId}/transactions/new`}
           className={buttonClasses("primary")}
         >
           <Plus size={18} /> Add transaction
         </Link>
-      </div>
-
-      {isLoading && <p className="text-secondary">Loading…</p>}
-      {error && <p className="text-negative">Could not load transactions.</p>}
-      {transactions && transactions.length === 0 && (
-        <p className="text-secondary">No transactions yet.</p>
-      )}
-
-      <div className="flex flex-col gap-2">
-        {transactions?.map((tx) => (
-          <TransactionCard key={tx.id} tx={tx} spaceId={spaceId} />
-        ))}
       </div>
     </div>
   );
