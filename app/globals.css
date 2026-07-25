@@ -1,26 +1,106 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --text: #1a1914;
+  --background: #eeede7;
+  --primary: #4d4733;
+  --secondary: #bcb494;
+  --accent: #887d4e;
+  --positive: #3f7d4a;
+  --negative: #a83e3e;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --avatar-olive: #887d4e;
+  --avatar-terracotta: #a8623f;
+  --avatar-sage: #6f8060;
+  --avatar-slate: #5b6b73;
+  --avatar-ochre: #a9832f;
+  --avatar-plum: #8a5a6b;
+  --avatar-ink: #ffffff;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 9999px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --text: #ebeae5;
+    --background: #181711;
+    --primary: #ccc6b3;
+    --secondary: #6b6343;
+    --accent: #b1a677;
+    --positive: #7cbf87;
+    --negative: #d98080;
+
+    --avatar-olive: #b1a677;
+    --avatar-terracotta: #cf9575;
+    --avatar-sage: #9fb38c;
+    --avatar-slate: #93a3ab;
+    --avatar-ochre: #d1b164;
+    --avatar-plum: #bb8fa0;
+    --avatar-ink: #181711;
   }
+}
+
+:root[data-theme="light"] {
+  --text: #1a1914;
+  --background: #eeede7;
+  --primary: #4d4733;
+  --secondary: #bcb494;
+  --accent: #887d4e;
+  --positive: #3f7d4a;
+  --negative: #a83e3e;
+
+  --avatar-olive: #887d4e;
+  --avatar-terracotta: #a8623f;
+  --avatar-sage: #6f8060;
+  --avatar-slate: #5b6b73;
+  --avatar-ochre: #a9832f;
+  --avatar-plum: #8a5a6b;
+  --avatar-ink: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  --text: #ebeae5;
+  --background: #181711;
+  --primary: #ccc6b3;
+  --secondary: #6b6343;
+  --accent: #b1a677;
+  --positive: #7cbf87;
+  --negative: #d98080;
+
+  --avatar-olive: #b1a677;
+  --avatar-terracotta: #cf9575;
+  --avatar-sage: #9fb38c;
+  --avatar-slate: #93a3ab;
+  --avatar-ochre: #d1b164;
+  --avatar-plum: #bb8fa0;
+  --avatar-ink: #181711;
+}
+
+@theme inline {
+  --color-text: var(--text);
+  --color-background: var(--background);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-pill: var(--radius-pill);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
 }
 
 body {
   background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+.tabular-amount {
+  font-variant-numeric: tabular-nums;
 }

@@ -1,0 +1,82 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  listSpaces,
+  createSpace,
+  getSpace,
+  getSpaceOverview,
+  getSpaceBalances,
+  getSpaceTransactions,
+  getSpaceUsers,
+  getSpacePersons,
+  type SpaceCreate,
+} from "@/lib/api/endpoints/spaces";
+
+export function useSpaces() {
+  return useQuery({ queryKey: ["spaces"], queryFn: listSpaces });
+}
+
+export function useSpace(spaceId: number) {
+  return useQuery({
+    queryKey: ["spaces", spaceId],
+    queryFn: () => getSpace(spaceId),
+    enabled: Number.isFinite(spaceId),
+  });
+}
+
+export function useSpaceOverview(spaceId: number) {
+  return useQuery({
+    queryKey: ["spaces", spaceId, "overview"],
+    queryFn: () => getSpaceOverview(spaceId),
+    enabled: Number.isFinite(spaceId),
+  });
+}
+
+export function useSpaceBalances(spaceId: number) {
+  return useQuery({
+    queryKey: ["spaces", spaceId, "balances"],
+    queryFn: () => getSpaceBalances(spaceId),
+    enabled: Number.isFinite(spaceId),
+  });
+}
+
+export function useSpaceTransactions(spaceId: number) {
+  return useQuery({
+    queryKey: ["spaces", spaceId, "transactions"],
+    queryFn: () => getSpaceTransactions(spaceId),
+    enabled: Number.isFinite(spaceId),
+  });
+}
+
+export function useSpacePersons(spaceId: number) {
+  return useQuery({
+    queryKey: ["spaces", spaceId, "persons"],
+    queryFn: () => getSpacePersons(spaceId),
+    enabled: Number.isFinite(spaceId),
+  });
+}
+
+export function useSpaceMembers(spaceId: number) {
+  return useQuery({
+    queryKey: ["spaces", spaceId, "members"],
+    queryFn: async () => {
+      const [users, persons] = await Promise.all([
+        getSpaceUsers(spaceId),
+        getSpacePersons(spaceId),
+      ]);
+      return { users, persons };
+    },
+    enabled: Number.isFinite(spaceId),
+  });
+}
+
+export function useCreateSpace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SpaceCreate) => createSpace(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["spaces"] });
+    },
+  });
+}
