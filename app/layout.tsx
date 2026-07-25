@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
-      <body className="flex h-dvh flex-col">
+      <body className="flex h-full flex-col">
         <Providers>{children}</Providers>
       </body>
     </html>

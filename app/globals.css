@@ -95,7 +95,19 @@
     Arial, sans-serif;
 }
 
+
+
+html {
+  overflow: hidden;
+  width: 100%;
+}
+
 body {
+  height: 100%;
+  position: fixed;
+  width: 100%;
+  overflow-y: scroll;
+  -webkit-overflow-scrolling: touch;
   background: var(--background);
   color: var(--text);
   font-family: var(--font-sans);
