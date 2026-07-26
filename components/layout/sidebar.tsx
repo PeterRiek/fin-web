@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useAuth } from "@/lib/auth/auth-context";
+import { Logo } from "@/components/ui/logo";
 import { NAV_ITEMS } from "./nav-items";
 
 /** Desktop-only left sidebar; hidden below md, see MobileNav for the small-viewport equivalent. */
@@ -14,8 +15,8 @@ export function Sidebar() {
 
   return (
     <aside className="hidden w-56 shrink-0 flex-col border-r border-secondary/40 bg-background px-3 py-4 md:flex">
-      <div className="mb-6 px-2 text-lg font-semibold tracking-tight text-primary">
-        FIN
+      <div className="mb-6 px-2 text-primary">
+        <Logo className="h-5 w-auto" />
       </div>
       <nav className="flex flex-1 flex-col gap-1">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {

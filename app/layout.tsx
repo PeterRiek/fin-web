@@ -1,10 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "FIN",
+  title: "F•I•N",
   description: "Shared expense tracking and splitting",
+  appleWebApp: {
+    title: "F•I•N",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eeede7" },
+    { media: "(prefers-color-scheme: dark)", color: "#181711" },
+  ],
 };
 
 export default function RootLayout({

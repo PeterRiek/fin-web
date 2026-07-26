@@ -1,7 +1,11 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createAccount, type AccountCreate } from "@/lib/api/endpoints/accounts";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  createAccount,
+  getAccountBalance,
+  type AccountCreate,
+} from "@/lib/api/endpoints/accounts";
 
 export function useCreateAccount() {
   const queryClient = useQueryClient();
@@ -12,5 +16,13 @@ export function useCreateAccount() {
         queryKey: ["persons", variables.person_id, "accounts"],
       });
     },
+  });
+}
+
+export function useAccountBalance(accountId: number) {
+  return useQuery({
+    queryKey: ["accounts", accountId, "balance"],
+    queryFn: () => getAccountBalance(accountId),
+    enabled: Number.isFinite(accountId),
   });
 }

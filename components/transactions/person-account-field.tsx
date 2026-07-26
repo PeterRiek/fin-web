@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import type { PersonOut } from "@/lib/api/types";
 import { usePersonAccounts } from "@/lib/hooks/use-persons";
 import { Select } from "@/components/ui/select";
+import { SearchSelect } from "@/components/ui/search-select";
 import { Label, FieldError } from "@/components/ui/input";
 
 export type PersonAccountValue = {
@@ -37,23 +38,14 @@ export function PersonAccountField({
   return (
     <div>
       <Label>{label}</Label>
-      <div className="grid grid-cols-2 gap-2">
-        <Select
-          value={value.personId ?? ""}
-          onChange={(e) =>
-            onChange({
-              personId: e.target.value ? Number(e.target.value) : null,
-              accountId: null,
-            })
-          }
-        >
-          <option value="">Person…</option>
-          {persons.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </Select>
+      <div className="grid grid-cols-[7fr_3fr] gap-2">
+        <SearchSelect
+          options={persons.map((p) => ({ value: p.id, label: p.name }))}
+          value={value.personId}
+          onChange={(personId) => onChange({ personId, accountId: null })}
+          placeholder="Person…"
+          emptyText="No persons found"
+        />
         <Select
           value={value.accountId ?? ""}
           disabled={!value.personId}

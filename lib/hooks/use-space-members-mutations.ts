@@ -2,7 +2,11 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createPerson } from "@/lib/api/endpoints/persons";
-import { addSpacePerson } from "@/lib/api/endpoints/spaces";
+import {
+  addSpacePerson,
+  removeSpacePerson,
+  removeSpaceUser,
+} from "@/lib/api/endpoints/spaces";
 
 /** Create-then-link in one step, per DESIGN.md — a bare Person is invisible until linked. */
 export function useAddPersonToSpace(spaceId: number) {
@@ -16,7 +20,40 @@ export function useAddPersonToSpace(spaceId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "members"] });
       queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "persons"] });
-      queryClient.invalidateQueries({ queryKey: ["persons"] });
+      // exact: true — otherwise this prefix-matches every per-person query
+      // too (e.g. ["persons", id, "accounts"]), forcing them to refetch.
+      queryClient.invalidateQueries({ queryKey: ["persons"], exact: true });
+    },
+  });
+}
+
+/** Unlinks a person from this space only — the Person row survives if linked elsewhere. */
+export function useRemovePersonFromSpace(spaceId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (personId: number) => removeSpacePerson(spaceId, personId),
+    onSuccess: async (_data, personId) => {
+      // Awaited so the member list's refetch (and the removed person's card
+      // unmounting) finishes before their cache is dropped below — evicting
+      // it while still mounted would force an immediate refetch that's now
+      // guaranteed to 404 (they may just have become invisible server-side).
+      await queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "members"] });
+      queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "persons"] });
+      // exact: true — otherwise this prefix-matches every per-person query
+      // too (e.g. ["persons", id, "accounts"]), forcing them to refetch.
+      queryClient.invalidateQueries({ queryKey: ["persons"], exact: true });
+      queryClient.removeQueries({ queryKey: ["persons", personId] });
+    },
+  });
+}
+
+/** Self-leave or owner-removes-someone-else — the owner can never be removed this way. */
+export function useRemoveUserFromSpace(spaceId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: number) => removeSpaceUser(spaceId, userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "members"] });
     },
   });
 }

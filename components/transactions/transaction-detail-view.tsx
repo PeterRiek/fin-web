@@ -6,11 +6,7 @@ import { transactionAmount, transactionTone, isSplit } from "@/lib/domain/transa
 import { shareFromContribution } from "@/lib/domain/split";
 import { useTransaction } from "@/lib/hooks/use-transactions";
 import { Avatar } from "@/components/ui/avatar";
-
-const currency = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-});
+import { currency } from "@/lib/utils/currency";
 
 export function TransactionDetailView({ tx }: { tx: TransactionDetailOut }) {
   const isTransfer = tx.linked_transaction_id != null;

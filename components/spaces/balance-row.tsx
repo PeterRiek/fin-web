@@ -1,9 +1,5 @@
 import { Avatar } from "@/components/ui/avatar";
-
-const currency = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-});
+import { currency } from "@/lib/utils/currency";
 
 export function BalanceRow({
   name,

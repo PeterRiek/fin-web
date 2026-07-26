@@ -7,15 +7,7 @@ import { useSpaceOverview } from "@/lib/hooks/use-spaces";
 import { TransactionCard } from "@/components/transactions/transaction-card";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
-
-function StatBox({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="rounded-md border border-secondary/40 bg-background px-4 py-2.5">
-      <p className="text-xl font-semibold leading-tight text-text">{value}</p>
-      <p className="text-sm text-secondary">{label}</p>
-    </div>
-  );
-}
+import { StatBox } from "@/components/ui/stat-box";
 
 export default function SpaceOverviewPage() {
   const params = useParams<{ spaceId: string }>();

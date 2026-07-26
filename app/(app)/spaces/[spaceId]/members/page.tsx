@@ -2,9 +2,9 @@
 
 import { useParams } from "next/navigation";
 import { useSpaceMembers } from "@/lib/hooks/use-spaces";
-import { Avatar } from "@/components/ui/avatar";
 import { AddPersonForm } from "@/components/spaces/add-person-form";
 import { PersonCardWithAccounts } from "@/components/spaces/person-card-with-accounts";
+import { UserCard } from "@/components/spaces/user-card";
 
 export default function SpaceMembersPage() {
   const params = useParams<{ spaceId: string }>();
@@ -26,7 +26,11 @@ export default function SpaceMembersPage() {
                 <p className="text-secondary">No persons linked yet.</p>
               )}
               {data.persons.map((person) => (
-                <PersonCardWithAccounts key={person.id} person={person} />
+                <PersonCardWithAccounts
+                  key={person.id}
+                  spaceId={spaceId}
+                  person={person}
+                />
               ))}
             </div>
           </section>
@@ -38,18 +42,7 @@ export default function SpaceMembersPage() {
                 <p className="text-secondary">No users yet.</p>
               )}
               {data.users.map((user) => (
-                <div
-                  key={user.id}
-                  className="flex items-center gap-3 rounded-md border border-secondary/40 bg-background p-3.5"
-                >
-                  <Avatar name={user.username} size={32} />
-                  <div className="flex flex-col">
-                    <span className="text-[15px] font-medium text-text">
-                      {user.username}
-                    </span>
-                    <span className="text-sm text-secondary">{user.email}</span>
-                  </div>
-                </div>
+                <UserCard key={user.id} spaceId={spaceId} user={user} />
               ))}
             </div>
           </section>

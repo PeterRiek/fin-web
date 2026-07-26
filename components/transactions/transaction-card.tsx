@@ -8,11 +8,7 @@ import {
   isSplit,
 } from "@/lib/domain/transaction";
 import { Avatar, AvatarStack } from "@/components/ui/avatar";
-
-const currency = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-});
+import { currency } from "@/lib/utils/currency";
 
 /** Per DESIGN.md's Transaction card spec — identical across every list it appears in. */
 export function TransactionCard({

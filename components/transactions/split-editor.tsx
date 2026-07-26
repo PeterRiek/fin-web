@@ -6,6 +6,7 @@ import type { PersonOut } from "@/lib/api/types";
 import { remainingToAllocate } from "@/lib/domain/split";
 import { usePersonAccounts } from "@/lib/hooks/use-persons";
 import { Select } from "@/components/ui/select";
+import { SearchSelect } from "@/components/ui/search-select";
 import { Input } from "@/components/ui/input";
 
 export type EditableSplitRow = {
@@ -19,10 +20,13 @@ function SplitRowFields({
   row,
   onChange,
   onRemove,
+  amountLocked,
 }: {
   row: EditableSplitRow;
   onChange: (row: EditableSplitRow) => void;
   onRemove: () => void;
+  /** True while this is the only row — its share is auto-set to the full amount. */
+  amountLocked: boolean;
 }) {
   const { data: accounts } = usePersonAccounts(row.personId);
 
@@ -62,10 +66,12 @@ function SplitRowFields({
         inputMode="decimal"
         value={row.amount === 0 ? "" : row.amount}
         placeholder="0.00"
+        disabled={amountLocked}
+        title={amountLocked ? "Add another person to split this amount" : undefined}
         onChange={(e) =>
           onChange({ ...row, amount: Number(e.target.value) || 0 })
         }
-        className="w-24 shrink-0 text-right tabular-amount"
+        className="w-24 shrink-0 text-right tabular-amount disabled:opacity-70"
       />
       <button
         type="button"
@@ -121,29 +127,24 @@ export function SplitEditor({
           row={row}
           onChange={(r) => updateRow(i, r)}
           onRemove={() => removeRow(i)}
+          amountLocked={rows.length === 1}
         />
       ))}
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="flex items-center gap-3">
           {addablePersons.length > 0 && (
-            <Select
-              value=""
-              onChange={(e) => {
-                const person = addablePersons.find(
-                  (p) => p.id === Number(e.target.value)
-                );
+            <SearchSelect
+              options={addablePersons.map((p) => ({ value: p.id, label: p.name }))}
+              value={null}
+              onChange={(personId) => {
+                const person = addablePersons.find((p) => p.id === personId);
                 if (person) addPerson(person);
               }}
-              className="w-auto min-w-36"
-            >
-              <option value="">+ Add person</option>
-              {addablePersons.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </Select>
+              placeholder="+ Add person"
+              emptyText="No more persons"
+              className="w-auto min-w-40"
+            />
           )}
           <button
             type="button"

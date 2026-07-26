@@ -131,13 +131,17 @@ export function ExpenseForm({
   });
 
   const amount = Number(useWatch({ control, name: "amount" })) || 0;
-  const remaining = remainingToAllocate(amount, split);
-  const allRowsHaveAccounts = split.every((r) => r.accountId != null);
+  // Solo (only the payer in the split) always covers 100% — there's nothing
+  // to divide until a second person is added, so this stays derived rather
+  // than stored, and the lone row's amount can't drift from the total.
+  const effectiveSplit = split.length === 1 ? [{ ...split[0], amount }] : split;
+  const remaining = remainingToAllocate(amount, effectiveSplit);
+  const allRowsHaveAccounts = effectiveSplit.every((r) => r.accountId != null);
   const canSubmit =
     paidBy.accountId != null &&
     amount > 0 &&
     remaining === 0 &&
-    split.length > 0 &&
+    effectiveSplit.length > 0 &&
     allRowsHaveAccounts;
 
   async function onSubmit(values: TransactionBasicsValues) {
@@ -152,7 +156,7 @@ export function ExpenseForm({
         description: values.description,
         paidByAccountId: paidBy.accountId,
         categoryIds,
-        split: split.map((r) => ({ accountId: r.accountId as number, amount: r.amount })),
+        split: effectiveSplit.map((r) => ({ accountId: r.accountId as number, amount: r.amount })),
       };
       if (editing) {
         await updateExpense.mutateAsync({
@@ -205,9 +209,12 @@ export function ExpenseForm({
         onChange={handlePaidByChange}
       />
 
-      <Expandable title="Split with others" defaultOpen>
+      <Expandable
+        title="Split with others"
+        defaultOpen={(editing?.contributions.length ?? 0) > 1}
+      >
         <SplitEditor
-          rows={split}
+          rows={effectiveSplit}
           onRowsChange={setSplit}
           totalAmount={amount}
           availablePersons={persons}
