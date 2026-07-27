@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "F•I•N",
-    short_name: "F•I•N",
+    name: "F · I · N",
+    short_name: "F · I · N",
     description: "Shared expense tracking and splitting",
     start_url: "/spaces",
     display: "standalone",

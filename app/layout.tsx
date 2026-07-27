@@ -3,10 +3,10 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "F•I•N",
+  title: "F · I · N",
   description: "Shared expense tracking and splitting",
   appleWebApp: {
-    title: "F•I•N",
+    title: "F · I · N",
     statusBarStyle: "default",
   },
 };

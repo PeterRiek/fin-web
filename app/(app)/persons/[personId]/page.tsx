@@ -57,7 +57,7 @@ export default function PersonOverviewPage() {
       </h2>
       <div className="flex flex-col gap-2">
         {recent.length === 0 && <p className="text-secondary">No transactions yet.</p>}
-        {recent.map((tx) => (
+        {recent.slice(0,3).map((tx) => (
           <TransactionCard key={tx.id} tx={tx} spaceId={tx.space_id} />
         ))}
       </div>

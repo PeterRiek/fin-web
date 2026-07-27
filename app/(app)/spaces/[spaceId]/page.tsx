@@ -64,7 +64,7 @@ export default function SpaceOverviewPage() {
         {data.recent_transactions.length === 0 && (
           <p className="text-secondary">No transactions yet.</p>
         )}
-        {data.recent_transactions.map((tx) => (
+        {data.recent_transactions.slice(0,3).map((tx) => (
           <TransactionCard key={tx.id} tx={tx} spaceId={spaceId} />
         ))}
       </div>
