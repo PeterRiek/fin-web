@@ -3,9 +3,10 @@ import type { paths } from "./schema";
 import { getToken, clearAuth } from "@/lib/auth/token";
 import { ApiError } from "./errors";
 
-// Always same-origin — the actual backend host lives server-side in
-// next.config.ts's rewrite (API_PROXY_TARGET), so this works whether the
-// app is opened as localhost, 127.0.0.1, or a LAN IP from another device.
+// Always same-origin — the actual backend host lives server-side in the
+// app/api/[[...path]] route handler (API_PROXY_TARGET), so this works
+// whether the app is opened as localhost, 127.0.0.1, or a LAN IP from
+// another device.
 export const API_URL = "/api";
 
 export const rawApi = createClient<paths>({ baseUrl: API_URL });
