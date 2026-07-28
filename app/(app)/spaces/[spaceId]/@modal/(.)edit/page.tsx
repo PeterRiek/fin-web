@@ -13,7 +13,13 @@ export default function EditSpaceModal() {
 
   return (
     <Modal title="Edit space">
-      {space && <EditSpaceForm space={space} onSaved={() => router.back()} />}
+      {space && (
+        <EditSpaceForm
+          space={space}
+          onSaved={() => router.back()}
+          onDeleted={() => router.push("/spaces")}
+        />
+      )}
     </Modal>
   );
 }

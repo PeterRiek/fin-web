@@ -17,6 +17,7 @@ export default function EditPersonPage() {
         <EditPersonForm
           person={{ id: personId, name: summary.name }}
           onSaved={() => router.push(`/persons/${personId}`)}
+          onDeleted={() => router.push("/persons")}
         />
       )}
     </div>

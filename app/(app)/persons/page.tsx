@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { Users } from "lucide-react";
 import { usePersons } from "@/lib/hooks/use-persons";
 import { Avatar } from "@/components/ui/avatar";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default function PersonsPage() {
   const { data: persons, isLoading, error } = usePersons();
@@ -14,9 +16,10 @@ export default function PersonsPage() {
       {isLoading && <p className="text-secondary">Loading…</p>}
       {error && <p className="text-negative">Could not load persons.</p>}
       {persons && persons.length === 0 && (
-        <p className="text-secondary">
-          No persons yet. Add one from within a space&apos;s Members tab.
-        </p>
+        <EmptyState
+          icon={Users}
+          message="No persons yet. Add one from within a space's Members tab."
+        />
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

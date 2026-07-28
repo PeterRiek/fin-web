@@ -1,8 +1,10 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { Scale } from "lucide-react";
 import { useSpaceBalances } from "@/lib/hooks/use-spaces";
 import { BalanceRow } from "@/components/spaces/balance-row";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default function SpaceBalancesPage() {
   const params = useParams<{ spaceId: string }>();
@@ -16,7 +18,7 @@ export default function SpaceBalancesPage() {
       {isLoading && <p className="text-secondary">Loading…</p>}
       {error && <p className="text-negative">Could not load balances.</p>}
       {balances && balances.length === 0 && (
-        <p className="text-secondary">No balances yet.</p>
+        <EmptyState icon={Scale} message="No balances yet." />
       )}
 
       <div className="flex flex-col gap-2">

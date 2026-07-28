@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, LayoutGrid } from "lucide-react";
 import { useSpaces } from "@/lib/hooks/use-spaces";
 import { SpaceCard } from "@/components/spaces/space-card";
 import { buttonClasses } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default function SpacesPage() {
   const { data: spaces, isLoading, error } = useSpaces();
@@ -18,9 +19,10 @@ export default function SpacesPage() {
         {error && <p className="text-negative">Could not load spaces.</p>}
 
         {spaces && spaces.length === 0 && (
-          <p className="text-secondary">
-            No spaces yet. Create one to start tracking expenses.
-          </p>
+          <EmptyState
+            icon={LayoutGrid}
+            message="No spaces yet. Create one to start tracking expenses."
+          />
         )}
 
         <div className="grid grid-cols-1 gap-3 pb-6 sm:grid-cols-2">

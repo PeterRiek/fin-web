@@ -6,6 +6,7 @@ import {
   createSpace,
   getSpace,
   updateSpace,
+  deleteSpace,
   getSpaceOverview,
   getSpaceBalances,
   getSpaceTransactions,
@@ -89,6 +90,22 @@ export function useUpdateSpace(spaceId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["spaces"] });
       queryClient.invalidateQueries({ queryKey: ["spaces", spaceId] });
+    },
+  });
+}
+
+/**
+ * Owner-only per FRONTEND_GUIDE.md — the API 403s otherwise.
+ * exact: true — otherwise this prefix-matches every ["spaces", id, ...] query
+ * for the space being deleted, forcing an immediate refetch (still mounted
+ * behind the confirm dialog) of a resource that's now guaranteed to 404.
+ */
+export function useDeleteSpace() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (spaceId: number) => deleteSpace(spaceId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["spaces"], exact: true });
     },
   });
 }

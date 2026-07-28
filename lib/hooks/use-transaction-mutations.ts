@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createTransaction,
   updateTransaction,
+  deleteTransaction,
   createContribution,
   updateContribution,
   deleteContribution,
@@ -266,6 +267,21 @@ export function useUpdateIncome(spaceId: number) {
       invalidate();
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
+  });
+}
+
+/**
+ * Deleting either leg of a transfer cascades to delete the linked leg too.
+ * Doesn't touch the ["transactions", id] detail cache directly — the caller
+ * navigates away (closing whatever's still showing it) right after this
+ * resolves, and evicting it here instead would race that unmount, forcing an
+ * immediate refetch of a row that's now guaranteed to 404.
+ */
+export function useDeleteTransaction(spaceId: number) {
+  const invalidate = useInvalidateSpaceData(spaceId);
+  return useMutation({
+    mutationFn: (transactionId: number) => deleteTransaction(transactionId),
+    onSuccess: invalidate,
   });
 }
 

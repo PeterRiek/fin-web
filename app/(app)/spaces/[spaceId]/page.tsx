@@ -2,12 +2,14 @@
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Receipt, Users } from "lucide-react";
 import { useSpaceOverview } from "@/lib/hooks/use-spaces";
 import { TransactionCard } from "@/components/transactions/transaction-card";
+import { groupTransactionsForDisplay } from "@/lib/domain/transaction";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { StatBox } from "@/components/ui/stat-box";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default function SpaceOverviewPage() {
   const params = useParams<{ spaceId: string }>();
@@ -21,8 +23,8 @@ export default function SpaceOverviewPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       <div className="mb-6 grid grid-cols-2 gap-3">
-        <StatBox value={data.transaction_count} label="transactions" />
-        <StatBox value={data.persons.length} label="members" />
+        <StatBox value={data.transaction_count} label="transactions" icon={Receipt} />
+        <StatBox value={data.persons.length} label="members" icon={Users} />
       </div>
 
       <div className="mb-6">
@@ -40,7 +42,7 @@ export default function SpaceOverviewPage() {
       <div className="mb-6">
         <h2 className="mb-3 text-base font-semibold text-text">Persons</h2>
         {data.persons.length === 0 ? (
-          <p className="text-secondary">No persons linked yet.</p>
+          <EmptyState icon={Users} message="No persons linked yet." />
         ) : (
           <div className="flex flex-wrap gap-2">
             {data.persons.map((person) => (
@@ -62,11 +64,13 @@ export default function SpaceOverviewPage() {
       </h2>
       <div className="flex flex-col gap-2">
         {data.recent_transactions.length === 0 && (
-          <p className="text-secondary">No transactions yet.</p>
+          <EmptyState icon={Receipt} message="No transactions yet." />
         )}
-        {data.recent_transactions.slice(0,3).map((tx) => (
-          <TransactionCard key={tx.id} tx={tx} spaceId={spaceId} />
-        ))}
+        {groupTransactionsForDisplay(data.recent_transactions)
+          .slice(0, 3)
+          .map(({ tx, linked }) => (
+            <TransactionCard key={tx.id} tx={tx} linked={linked} spaceId={spaceId} />
+          ))}
       </div>
     </div>
   );

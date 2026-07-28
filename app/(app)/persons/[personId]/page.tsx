@@ -1,9 +1,12 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { Scale, Receipt, Landmark } from "lucide-react";
 import { usePersonSummary, usePersonTransactions } from "@/lib/hooks/use-persons";
 import { TransactionCard } from "@/components/transactions/transaction-card";
+import { groupTransactionsForDisplay } from "@/lib/domain/transaction";
 import { StatBox } from "@/components/ui/stat-box";
+import { EmptyState } from "@/components/ui/empty-state";
 import { currency } from "@/lib/utils/currency";
 
 export default function PersonOverviewPage() {
@@ -30,14 +33,15 @@ export default function PersonOverviewPage() {
               : `−${currency.format(Math.abs(summary.net_balance))}`
           }
           label="net balance"
+          icon={Scale}
         />
-        <StatBox value={summary.transaction_count} label="transactions" />
+        <StatBox value={summary.transaction_count} label="transactions" icon={Receipt} />
       </div>
 
       <div className="mb-6">
         <h2 className="mb-3 text-base font-semibold text-text">Accounts</h2>
         {summary.accounts.length === 0 ? (
-          <p className="text-secondary">No accounts yet.</p>
+          <EmptyState icon={Landmark} message="No accounts yet." />
         ) : (
           <div className="flex flex-wrap gap-2">
             {summary.accounts.map((account) => (
@@ -56,10 +60,12 @@ export default function PersonOverviewPage() {
         Recent transactions
       </h2>
       <div className="flex flex-col gap-2">
-        {recent.length === 0 && <p className="text-secondary">No transactions yet.</p>}
-        {recent.slice(0,3).map((tx) => (
-          <TransactionCard key={tx.id} tx={tx} spaceId={tx.space_id} />
-        ))}
+        {recent.length === 0 && <EmptyState icon={Receipt} message="No transactions yet." />}
+        {groupTransactionsForDisplay(recent)
+          .slice(0, 3)
+          .map(({ tx, linked }) => (
+            <TransactionCard key={tx.id} tx={tx} linked={linked} spaceId={tx.space_id} />
+          ))}
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ export default function EditPersonModal() {
         <EditPersonForm
           person={{ id: personId, name: summary.name }}
           onSaved={() => router.back()}
+          onDeleted={() => router.push("/persons")}
         />
       )}
     </Modal>

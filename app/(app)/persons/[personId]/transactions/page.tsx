@@ -1,8 +1,11 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { Receipt } from "lucide-react";
 import { usePersonTransactions } from "@/lib/hooks/use-persons";
 import { TransactionCard } from "@/components/transactions/transaction-card";
+import { groupTransactionsForDisplay } from "@/lib/domain/transaction";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default function PersonTransactionsPage() {
   const params = useParams<{ personId: string }>();
@@ -20,12 +23,12 @@ export default function PersonTransactionsPage() {
       {isLoading && <p className="text-secondary">Loading…</p>}
       {error && <p className="text-negative">Could not load transactions.</p>}
       {sorted.length === 0 && !isLoading && (
-        <p className="text-secondary">No transactions yet.</p>
+        <EmptyState icon={Receipt} message="No transactions yet." />
       )}
 
       <div className="flex flex-col gap-2">
-        {sorted.map((tx) => (
-          <TransactionCard key={tx.id} tx={tx} spaceId={tx.space_id} />
+        {groupTransactionsForDisplay(sorted).map(({ tx, linked }) => (
+          <TransactionCard key={tx.id} tx={tx} linked={linked} spaceId={tx.space_id} />
         ))}
       </div>
     </div>

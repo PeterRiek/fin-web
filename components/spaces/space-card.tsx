@@ -1,7 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import type { SpaceSummaryOut } from "@/lib/api/types";
+import { useSpacePersons } from "@/lib/hooks/use-spaces";
+import { AvatarStack } from "@/components/ui/avatar";
 
 export function SpaceCard({ space }: { space: SpaceSummaryOut }) {
+  const { data: persons } = useSpacePersons(space.id);
+
   return (
     <Link
       href={`/spaces/${space.id}`}
@@ -13,9 +19,13 @@ export function SpaceCard({ space }: { space: SpaceSummaryOut }) {
           {space.description}
         </p>
       )}
-      <div className="mt-2 flex gap-3 text-sm text-secondary">
-        <span>{space.member_count} members</span>
-        <span>·</span>
+      <div className="mt-2 flex items-center gap-3 text-sm text-secondary">
+        {persons && persons.length > 0 && (
+          <>
+            <AvatarStack names={persons.map((p) => p.name)} size={20} max={4} />
+            <span>·</span>
+          </>
+        )}
         <span>{space.transaction_count} transactions</span>
       </div>
     </Link>

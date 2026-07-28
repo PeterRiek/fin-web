@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Pencil, Trash2 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { useTransaction } from "@/lib/hooks/use-transactions";
+import { useDeleteTransaction } from "@/lib/hooks/use-transaction-mutations";
 import { TransactionDetailView } from "./transaction-detail-view";
 import { ExpenseForm } from "./expense-form";
 import { IncomeForm } from "./income-form";
@@ -18,19 +20,21 @@ export function TransactionDetailModal({
 }) {
   const { data: tx, isLoading, error } = useTransaction(transactionId);
   const [mode, setMode] = useState<"view" | "edit">("view");
+  const router = useRouter();
+  const deleteTransaction = useDeleteTransaction(spaceId);
 
   const isTransfer = tx?.linked_transaction_id != null;
-  const kindLabel = !tx
-    ? "Transaction"
-    : isTransfer
-      ? "Transfer"
-      : tx.type === "expense"
-        ? "Expense"
-        : "Income";
+
+  async function handleDelete() {
+    if (!tx) return;
+    if (!confirm("Delete this transaction? This can't be undone.")) return;
+    await deleteTransaction.mutateAsync(tx.id);
+    router.back();
+  }
 
   return (
     <Modal
-      title={kindLabel}
+      title={mode === "edit" ? "Edit transaction" : "Transaction"}
       actions={
         tx && mode === "view" ? (
           <button
@@ -70,6 +74,18 @@ export function TransactionDetailModal({
           tx={tx}
           onDone={() => setMode("view")}
         />
+      )}
+
+      {tx && mode === "edit" && (
+        <button
+          type="button"
+          onClick={handleDelete}
+          disabled={deleteTransaction.isPending}
+          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-sm border border-negative/40 py-2.5 text-sm font-medium text-negative transition-colors hover:bg-negative/10 disabled:pointer-events-none disabled:opacity-50"
+        >
+          <Trash2 size={16} />
+          {deleteTransaction.isPending ? "Deleting…" : "Delete transaction"}
+        </button>
       )}
     </Modal>
   );

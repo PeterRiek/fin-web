@@ -2,10 +2,11 @@
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Landmark } from "lucide-react";
 import { usePersonAccounts } from "@/lib/hooks/use-persons";
 import { useAccountBalance } from "@/lib/hooks/use-accounts";
 import { buttonClasses } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { currency } from "@/lib/utils/currency";
 
 function AccountRow({ accountId, name }: { accountId: number; name: string }) {
@@ -39,7 +40,7 @@ export default function PersonAccountsPage() {
         {isLoading && <p className="text-secondary">Loading…</p>}
         {error && <p className="text-negative">Could not load accounts.</p>}
         {accounts && accounts.length === 0 && (
-          <p className="text-secondary">No accounts yet.</p>
+          <EmptyState icon={Landmark} message="No accounts yet." />
         )}
 
         <div className="flex flex-col gap-2 pb-6">

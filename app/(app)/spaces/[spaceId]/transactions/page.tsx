@@ -2,10 +2,12 @@
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Receipt } from "lucide-react";
 import { useSpaceTransactions } from "@/lib/hooks/use-spaces";
 import { TransactionCard } from "@/components/transactions/transaction-card";
+import { groupTransactionsForDisplay } from "@/lib/domain/transaction";
 import { buttonClasses } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default function SpaceTransactionsPage() {
   const params = useParams<{ spaceId: string }>();
@@ -20,13 +22,14 @@ export default function SpaceTransactionsPage() {
         {isLoading && <p className="text-secondary">Loading…</p>}
         {error && <p className="text-negative">Could not load transactions.</p>}
         {transactions && transactions.length === 0 && (
-          <p className="text-secondary">No transactions yet.</p>
+          <EmptyState icon={Receipt} message="No transactions yet." />
         )}
 
         <div className="flex flex-col gap-2 pb-6">
-          {transactions?.map((tx) => (
-            <TransactionCard key={tx.id} tx={tx} spaceId={spaceId} />
-          ))}
+          {transactions &&
+            groupTransactionsForDisplay(transactions).map(({ tx, linked }) => (
+              <TransactionCard key={tx.id} tx={tx} linked={linked} spaceId={spaceId} />
+            ))}
         </div>
       </div>
 

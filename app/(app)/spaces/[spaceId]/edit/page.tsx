@@ -17,6 +17,7 @@ export default function EditSpacePage() {
         <EditSpaceForm
           space={space}
           onSaved={() => router.push(`/spaces/${spaceId}`)}
+          onDeleted={() => router.push("/spaces")}
         />
       )}
     </div>

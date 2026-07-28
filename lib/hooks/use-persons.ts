@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   listPersons,
   updatePerson,
+  deletePerson,
   getPersonSummary,
   getPersonAccounts,
   getPersonTransactions,
@@ -25,6 +26,17 @@ export function useUpdatePerson(personId: number) {
       // too (e.g. ["persons", id, "accounts"]), forcing them to refetch.
       queryClient.invalidateQueries({ queryKey: ["persons"], exact: true });
       queryClient.invalidateQueries({ queryKey: ["persons", personId] });
+    },
+  });
+}
+
+/** Only allowed if every space this person is linked to belongs to you — the API 403s otherwise. */
+export function useDeletePerson() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (personId: number) => deletePerson(personId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["persons"], exact: true });
     },
   });
 }
