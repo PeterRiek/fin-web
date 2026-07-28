@@ -27,6 +27,18 @@ export function useAddPersonToSpace(spaceId: number) {
   });
 }
 
+/** Links an already-existing Person to this space, without creating a new one. */
+export function useLinkPersonToSpace(spaceId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (personId: number) => addSpacePerson(spaceId, personId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "members"] });
+      queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "persons"] });
+    },
+  });
+}
+
 /** Unlinks a person from this space only — the Person row survives if linked elsewhere. */
 export function useRemovePersonFromSpace(spaceId: number) {
   const queryClient = useQueryClient();

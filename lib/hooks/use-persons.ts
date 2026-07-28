@@ -1,17 +1,32 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   listPersons,
+  updatePerson,
   getPersonSummary,
   getPersonAccounts,
   getPersonTransactions,
+  type PersonCreate,
 } from "@/lib/api/endpoints/persons";
 import { getSpaceBalances } from "@/lib/api/endpoints/spaces";
 import { useSpaces } from "./use-spaces";
 
 export function usePersons() {
   return useQuery({ queryKey: ["persons"], queryFn: listPersons });
+}
+
+export function useUpdatePerson(personId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: PersonCreate) => updatePerson(personId, body),
+    onSuccess: () => {
+      // exact: true — otherwise this prefix-matches every per-person query
+      // too (e.g. ["persons", id, "accounts"]), forcing them to refetch.
+      queryClient.invalidateQueries({ queryKey: ["persons"], exact: true });
+      queryClient.invalidateQueries({ queryKey: ["persons", personId] });
+    },
+  });
 }
 
 export function usePersonSummary(personId: number) {

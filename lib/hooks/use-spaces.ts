@@ -5,6 +5,7 @@ import {
   listSpaces,
   createSpace,
   getSpace,
+  updateSpace,
   getSpaceOverview,
   getSpaceBalances,
   getSpaceTransactions,
@@ -77,6 +78,17 @@ export function useCreateSpace() {
     mutationFn: (body: SpaceCreate) => createSpace(body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["spaces"] });
+    },
+  });
+}
+
+export function useUpdateSpace(spaceId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SpaceCreate) => updateSpace(spaceId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["spaces"] });
+      queryClient.invalidateQueries({ queryKey: ["spaces", spaceId] });
     },
   });
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Pencil } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 const TABS = [
@@ -23,7 +24,16 @@ export function SpaceTopbar({
 
   return (
     <div className="border-b border-secondary/40 bg-background px-4 sm:px-6">
-      <h1 className="pt-5 text-xl font-semibold text-text">{spaceName}</h1>
+      <div className="flex items-center text-center gap-2 mt-5">
+        <h1 className="text-xl font-semibold">{spaceName}</h1>
+        <Link
+          href={`${base}/edit`}
+          className="rounded-sm text-text/50 transition-colors hover:bg-secondary/20 hover:text-text flex items-center justify-center"
+          aria-label="Edit space"
+        >
+          <Pencil size={18} />
+        </Link>
+      </div>
       <nav className="mt-4 flex gap-1 overflow-x-auto">
         {TABS.map((tab) => {
           const href = `${base}${tab.href}`;
