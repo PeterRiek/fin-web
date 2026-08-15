@@ -2,6 +2,12 @@
 
 Next.js frontend for tracking shared finances (spaces, transactions, balances, persons).
 
+## Features
+
+- Shared **spaces** with members, transactions, and running balances
+- Per-**person** view across spaces: transactions, balances, accounts
+- Backend API access via a generated, typed client (`lib/api/schema.d.ts`)
+
 ## Getting started
 
 ```bash
@@ -23,3 +29,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 - `DESIGN.md` — route map and screen conventions
 - `FRONTEND_GUIDE.md` — frontend architecture/guidelines
+
+## Note
+
+This frontend is vibecoded with Claude, with some small manual tweaks where AI wasn't doing my bidding. The goal was to test an AI-driven dev workflow for a real project, where i'd most of the time copy-paste anyway. Only the frontend was generated this way.
