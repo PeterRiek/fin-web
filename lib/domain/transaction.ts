@@ -58,3 +58,92 @@ export function groupTransactionsForDisplay(
   }
   return items;
 }
+
+export type TransactionTypeFilter = "all" | "expense" | "income" | "transfer";
+export type TransactionSortKey =
+  | "date_desc"
+  | "date_asc"
+  | "amount_desc"
+  | "amount_asc";
+
+export const TRANSACTION_SORT_OPTIONS: { value: TransactionSortKey; label: string }[] = [
+  { value: "date_desc", label: "Newest first" },
+  { value: "date_asc", label: "Oldest first" },
+  { value: "amount_desc", label: "Amount: high to low" },
+  { value: "amount_asc", label: "Amount: low to high" },
+];
+
+export type TransactionFilters = {
+  search: string;
+  type: TransactionTypeFilter;
+  category: string | null;
+  sort: TransactionSortKey;
+};
+
+export const DEFAULT_TRANSACTION_FILTERS: TransactionFilters = {
+  search: "",
+  type: "all",
+  category: null,
+  sort: "date_desc",
+};
+
+/** Every category name appearing on any transaction in the list, for building a filter dropdown. */
+export function collectCategoryNames(items: TransactionListItem[]): string[] {
+  const names = new Set<string>();
+  for (const { tx, linked } of items) {
+    for (const c of tx.categories) names.add(c.name);
+    if (linked) for (const c of linked.categories) names.add(c.name);
+  }
+  return Array.from(names).sort((a, b) => a.localeCompare(b));
+}
+
+function matchesSearch(item: TransactionListItem, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const { tx, linked } = item;
+  return (
+    tx.title.toLowerCase().includes(q) ||
+    (tx.description?.toLowerCase().includes(q) ?? false) ||
+    (linked?.title.toLowerCase().includes(q) ?? false) ||
+    tx.categories.some((c) => c.name.toLowerCase().includes(q)) ||
+    tx.contributions.some((c) => c.person_name.toLowerCase().includes(q)) ||
+    (linked?.contributions.some((c) => c.person_name.toLowerCase().includes(q)) ?? false)
+  );
+}
+
+function matchesType(item: TransactionListItem, type: TransactionTypeFilter): boolean {
+  if (type === "all") return true;
+  if (type === "transfer") return item.tx.linked_transaction_id != null;
+  return item.tx.linked_transaction_id == null && item.tx.type === type;
+}
+
+function matchesCategory(item: TransactionListItem, category: string | null): boolean {
+  if (!category) return true;
+  return item.tx.categories.some((c) => c.name === category);
+}
+
+/** Applies search/type/category filters, then the chosen sort, to a grouped display list. */
+export function applyTransactionFilters(
+  items: TransactionListItem[],
+  filters: TransactionFilters
+): TransactionListItem[] {
+  const filtered = items.filter(
+    (item) =>
+      matchesSearch(item, filters.search) &&
+      matchesType(item, filters.type) &&
+      matchesCategory(item, filters.category)
+  );
+  filtered.sort((a, b) => {
+    switch (filters.sort) {
+      case "date_asc":
+        return a.tx.date.localeCompare(b.tx.date);
+      case "date_desc":
+        return b.tx.date.localeCompare(a.tx.date);
+      case "amount_asc":
+        return transactionAmount(a.tx) - transactionAmount(b.tx);
+      case "amount_desc":
+        return transactionAmount(b.tx) - transactionAmount(a.tx);
+    }
+  });
+  return filtered;
+}
