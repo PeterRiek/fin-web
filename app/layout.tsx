@@ -5,6 +5,15 @@ import { Providers } from "./providers";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
+// Every route in this app is a client-rendered shell with no server-fetched
+// data, so Next would otherwise prerender it as long-lived static HTML
+// (`s-maxage=31536000`). Self-hosted behind a caching reverse proxy with no
+// purge-on-deploy step, that HTML can outlive the content-hashed JS chunks
+// it references — a stale cached page 404s on its own chunks and never
+// hydrates. Forcing dynamic rendering keeps the HTML always-fresh so it only
+// ever points at chunks that still exist.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "F · I · N",
   description: "Shared expense tracking and splitting",

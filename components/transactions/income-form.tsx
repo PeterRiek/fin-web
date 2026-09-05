@@ -59,7 +59,6 @@ export function IncomeForm({
     if (!person) return;
     // One-time sync from the `persons` query resolving — the ref guard
     // above prevents this from re-firing on later renders.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReceivedBy({ personId: person.id, accountId: existingContribution.account_id });
     initializedRef.current = true;
   }, [existingContribution, persons]);
