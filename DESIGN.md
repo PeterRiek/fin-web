@@ -24,8 +24,9 @@
 | `/spaces/[spaceId]/transactions/new` | modal | |
 | `/spaces/[spaceId]/transactions/[transactionId]` | modal | detail / edit |
 | `/spaces/[spaceId]/balances` | page | |
-| `/spaces/[spaceId]/members` | page | persons + users |
+| `/spaces/[spaceId]/members` | page | persons + users + pending invites (owner) |
 | `/persons` | page | overview of all persons |
+| `/invites` | page | invites addressed to you, across all spaces |
 | `/persons/[personId]` | page | person overview; topbar nav below |
 | `/persons/[personId]/transactions` | page | |
 | `/persons/[personId]/balances` | page | |
@@ -120,8 +121,18 @@ List of persons and their balances (this space only).
   exposes an unlinked state)
 
 **Users**
-- add-by-ID input (numeric `user_id`) + add button — owner only
+- invite-by-ID input (numeric `user_id`) + invite button — owner only
 - user cards
+- pending invite rows (dashed border, "Invited user #N — pending" + revoke
+  button) — owner only, sent users don't become members until they accept
+
+## `/invites`
+
+List of invites addressed to you (`SpaceInviteDetailOut`: space name, who
+invited you, when). Each row: accept / decline. Accepting creates the
+membership and the space then appears under `/spaces`; declining just removes
+the invite. Sidebar/mobile-nav "Invites" entry carries a badge with the
+pending count.
 
 ## `/persons`
 
@@ -345,11 +356,13 @@ Selecting an existing person calls `POST /spaces/{id}/persons?person_id=`;
 creating one chains `POST /persons` → `POST /spaces/{id}/persons?person_id=`
 so the UI never shows an unlinked (invisible) Person state.
 
-## Add user — `/spaces/[spaceId]/members`
+## Invite user — `/spaces/[spaceId]/members`
 
-Numeric `user_id` input + add button (owner only) → `POST
-/spaces/{id}/users?user_id=`. Literal add-by-ID, per the API's current lack
-of a username/email lookup endpoint.
+Numeric `user_id` input + invite button (owner only) → `POST
+/spaces/{id}/invites` `{user_id}`. Literal invite-by-ID, per the API's
+current lack of a username/email lookup endpoint. Inviting doesn't add them
+immediately — they show up as a pending invite row (owner view) until they
+accept via `/invites`.
 
 ## Category quick-add
 
@@ -494,4 +507,5 @@ name creates it inline.
 - **FIN** (+ logo)
 - Spaces
 - Persons
+- Invites (badge with pending count, hidden when zero)
 </content>

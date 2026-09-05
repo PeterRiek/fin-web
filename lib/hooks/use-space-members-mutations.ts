@@ -6,6 +6,8 @@ import {
   addSpacePerson,
   removeSpacePerson,
   removeSpaceUser,
+  inviteSpaceUser,
+  revokeSpaceInvite,
 } from "@/lib/api/endpoints/spaces";
 
 /** Create-then-link in one step, per DESIGN.md — a bare Person is invisible until linked. */
@@ -66,6 +68,28 @@ export function useRemoveUserFromSpace(spaceId: number) {
     mutationFn: (userId: number) => removeSpaceUser(spaceId, userId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "members"] });
+    },
+  });
+}
+
+/** Owner-only on the API — the invited user shows up here as pending until they accept/decline. */
+export function useInviteUserToSpace(spaceId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: number) => inviteSpaceUser(spaceId, userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "invites"] });
+    },
+  });
+}
+
+/** Owner-only on the API — cancels a not-yet-accepted invite. */
+export function useRevokeSpaceInvite(spaceId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: number) => revokeSpaceInvite(spaceId, userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["spaces", spaceId, "invites"] });
     },
   });
 }

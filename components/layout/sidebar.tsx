@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useMyInvites } from "@/lib/hooks/use-invites";
 import { Logo } from "@/components/ui/logo";
 import { NAV_ITEMS } from "./nav-items";
 
@@ -12,6 +13,8 @@ import { NAV_ITEMS } from "./nav-items";
 export function Sidebar() {
   const pathname = usePathname();
   const { auth, logout } = useAuth();
+  const { data: invites } = useMyInvites();
+  const inviteCount = invites?.length ?? 0;
 
   return (
     <aside className="hidden w-56 shrink-0 flex-col border-r border-secondary/40 bg-background px-3 py-4 md:flex">
@@ -34,6 +37,11 @@ export function Sidebar() {
             >
               <Icon size={18} />
               {label}
+              {href === "/invites" && inviteCount > 0 && (
+                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-pill bg-accent px-1.5 text-xs font-semibold text-background">
+                  {inviteCount}
+                </span>
+              )}
             </Link>
           );
         })}

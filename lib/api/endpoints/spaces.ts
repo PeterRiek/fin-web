@@ -8,8 +8,8 @@ import type {
   TransactionDetailOut,
   UserOut,
   PersonOut,
-  SpaceUserOut,
   PersonSpaceOut,
+  SpaceInviteOut,
 } from "../types";
 
 export type SpaceCreate = components["schemas"]["SpaceCreate"];
@@ -73,13 +73,6 @@ export async function getSpaceUsers(spaceId: number): Promise<UserOut[]> {
   return unwrap(res) as UserOut[];
 }
 
-export async function addSpaceUser(spaceId: number, userId: number): Promise<SpaceUserOut> {
-  const res = await rawApi.POST("/split/spaces/{space_id}/users", {
-    params: { path: { space_id: spaceId }, query: { user_id: userId } },
-  });
-  return unwrap(res) as SpaceUserOut;
-}
-
 export async function removeSpaceUser(spaceId: number, userId: number): Promise<void> {
   const res = await rawApi.DELETE("/split/spaces/{space_id}/users/{user_id}", {
     params: { path: { space_id: spaceId, user_id: userId } },
@@ -104,6 +97,28 @@ export async function addSpacePerson(spaceId: number, personId: number): Promise
 export async function removeSpacePerson(spaceId: number, personId: number): Promise<void> {
   const res = await rawApi.DELETE("/split/spaces/{space_id}/persons/{person_id}", {
     params: { path: { space_id: spaceId, person_id: personId } },
+  });
+  unwrap(res);
+}
+
+export async function getSpaceInvites(spaceId: number): Promise<SpaceInviteOut[]> {
+  const res = await rawApi.GET("/split/spaces/{space_id}/invites", {
+    params: { path: { space_id: spaceId } },
+  });
+  return unwrap(res);
+}
+
+export async function inviteSpaceUser(spaceId: number, userId: number): Promise<SpaceInviteOut> {
+  const res = await rawApi.POST("/split/spaces/{space_id}/invites", {
+    params: { path: { space_id: spaceId } },
+    body: { user_id: userId },
+  });
+  return unwrap(res);
+}
+
+export async function revokeSpaceInvite(spaceId: number, userId: number): Promise<void> {
+  const res = await rawApi.DELETE("/split/spaces/{space_id}/invites/{user_id}", {
+    params: { path: { space_id: spaceId, user_id: userId } },
   });
   unwrap(res);
 }

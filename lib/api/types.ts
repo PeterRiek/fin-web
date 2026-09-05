@@ -13,6 +13,9 @@ export type TransactionDetailOut = components["schemas"]["TransactionDetailOut"]
 export type ContributionDetailOut = components["schemas"]["ContributionDetailOut"];
 export type TransferOut = components["schemas"]["TransferOut"];
 export type AccountBalanceOut = components["schemas"]["AccountBalanceOut"];
+export type SpaceInviteOut = components["schemas"]["SpaceInviteOut"];
+export type SpaceInviteDetailOut = components["schemas"]["SpaceInviteDetailOut"];
+export type SpaceUserOut = components["schemas"]["SpaceUserOut"];
 
 /**
  * The routes below have `content: { "application/json": unknown }` in
@@ -29,13 +32,6 @@ export type SpaceOut = {
   name: string;
   description: string | null;
   created_at: string;
-};
-
-/** POST /spaces/{id}/users */
-export type SpaceUserOut = {
-  user_id: number;
-  space_id: number;
-  is_owner: boolean;
 };
 
 /** POST /spaces/{id}/persons */

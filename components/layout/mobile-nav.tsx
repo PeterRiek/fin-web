@@ -5,12 +5,15 @@ import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useMyInvites } from "@/lib/hooks/use-invites";
 import { NAV_ITEMS } from "./nav-items";
 
 /** Fixed bottom tab bar shown below md, replacing the desktop Sidebar. */
 export function MobileNav() {
   const pathname = usePathname();
   const { logout } = useAuth();
+  const { data: invites } = useMyInvites();
+  const inviteCount = invites?.length ?? 0;
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-secondary/40 bg-background md:hidden">
@@ -21,12 +24,17 @@ export function MobileNav() {
             key={href}
             href={href}
             className={cn(
-              "flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-medium",
+              "relative flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-medium",
               active ? "text-primary" : "text-text/70"
             )}
           >
             <Icon size={20} />
             {label}
+            {href === "/invites" && inviteCount > 0 && (
+              <span className="absolute right-1/4 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-accent px-1 text-[10px] font-semibold text-background">
+                {inviteCount}
+              </span>
+            )}
           </Link>
         );
       })}

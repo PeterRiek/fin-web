@@ -12,6 +12,7 @@ import {
   getSpaceTransactions,
   getSpaceUsers,
   getSpacePersons,
+  getSpaceInvites,
   type SpaceCreate,
 } from "@/lib/api/endpoints/spaces";
 
@@ -70,6 +71,20 @@ export function useSpaceMembers(spaceId: number) {
       return { users, persons };
     },
     enabled: Number.isFinite(spaceId),
+  });
+}
+
+/**
+ * Owner-only on the API (403 for other members) — pending invites are only
+ * ever shown to the owner in the Users section, so a non-owner viewer just
+ * sees no pending-invites list rather than an error.
+ */
+export function useSpaceInvites(spaceId: number) {
+  return useQuery({
+    queryKey: ["spaces", spaceId, "invites"],
+    queryFn: () => getSpaceInvites(spaceId),
+    enabled: Number.isFinite(spaceId),
+    retry: false,
   });
 }
 

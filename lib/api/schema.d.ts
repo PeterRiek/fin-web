@@ -173,9 +173,43 @@ export interface paths {
         /** Get Space Users */
         get: operations["get_space_users_split_spaces__space_id__users_get"];
         put?: never;
-        /** Add Space User */
-        post: operations["add_space_user_split_spaces__space_id__users_post"];
+        post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/split/spaces/{space_id}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Space Invites */
+        get: operations["get_space_invites_split_spaces__space_id__invites_get"];
+        put?: never;
+        /** Invite Space User */
+        post: operations["invite_space_user_split_spaces__space_id__invites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/split/spaces/{space_id}/invites/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Space Invite */
+        delete: operations["revoke_space_invite_split_spaces__space_id__invites__user_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -278,6 +312,57 @@ export interface paths {
         get: operations["get_space_balances_split_spaces__space_id__balances_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/split/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Invites */
+        get: operations["get_my_invites_split_invites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/split/invites/{space_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Invite */
+        post: operations["accept_invite_split_invites__space_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/split/invites/{space_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline Invite */
+        post: operations["decline_invite_split_invites__space_id__decline_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -684,6 +769,39 @@ export interface components {
             /** Description */
             description?: string | null;
         };
+        /** SpaceInviteCreate */
+        SpaceInviteCreate: {
+            /** User Id */
+            user_id: number;
+        };
+        /** SpaceInviteDetailOut */
+        SpaceInviteDetailOut: {
+            /** Space Id */
+            space_id: number;
+            /** Space Name */
+            space_name: string;
+            /** Invited By User Id */
+            invited_by_user_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** SpaceInviteOut */
+        SpaceInviteOut: {
+            /** Space Id */
+            space_id: number;
+            /** Invited User Id */
+            invited_user_id: number;
+            /** Invited By User Id */
+            invited_by_user_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** SpaceOverviewOut */
         SpaceOverviewOut: {
             /** Id */
@@ -723,6 +841,15 @@ export interface components {
             member_count: number;
             /** Transaction Count */
             transaction_count: number;
+        };
+        /** SpaceUserOut */
+        SpaceUserOut: {
+            /** Space Id */
+            space_id: number;
+            /** User Id */
+            user_id: number;
+            /** Is Owner */
+            is_owner: boolean;
         };
         /** Token */
         Token: {
@@ -1373,11 +1500,9 @@ export interface operations {
             };
         };
     };
-    add_space_user_split_spaces__space_id__users_post: {
+    get_space_invites_split_spaces__space_id__invites_get: {
         parameters: {
-            query: {
-                user_id: number;
-            };
+            query?: never;
             header?: never;
             path: {
                 space_id: number;
@@ -1387,13 +1512,78 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpaceInviteOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invite_space_user_split_spaces__space_id__invites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                space_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpaceInviteCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["SpaceInviteOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_space_invite_split_spaces__space_id__invites__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+                space_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1611,6 +1801,86 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PersonBalanceOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_invites_split_invites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpaceInviteDetailOut"][];
+                };
+            };
+        };
+    };
+    accept_invite_split_invites__space_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                space_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpaceUserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_invite_split_invites__space_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                space_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

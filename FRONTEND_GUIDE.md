@@ -75,7 +75,9 @@ Relationships:
 | View a space, its transactions, persons, users, balances | any member |
 | Rename/redescribe a space | any member |
 | **Delete a space** | **owner only** |
-| **Add a user to a space** | **owner only**, and only if they aren't already a member (`400` otherwise) |
+| **Invite a user to a space** | **owner only**; `400` if they're already a member or already invited |
+| **View / revoke a space's pending invites** | **owner only** |
+| Accept / decline an invite | the invited user only — scoped to their own invites, no space membership needed yet |
 | Remove a user from a space | the user themself (leave), or the owner removing someone else. **The owner can never be removed** via this endpoint (delete the space instead) |
 | Link an existing person into a space | any member — by design, persons can be shared across households/spaces |
 | Remove a person from a space | any member (this only unlinks; the Person row survives if linked elsewhere) |
@@ -95,7 +97,6 @@ above.
 - A few `POST`/`DELETE` endpoints take an id as a **query parameter**, not a
   JSON body, even though they're not simple path params — don't put these in
   the request body:
-  - `POST /split/spaces/{space_id}/users?user_id=`
   - `POST /split/spaces/{space_id}/persons?person_id=`
   - `POST /split/transactions/{transaction_id}/categories?category_id=`
 - A newly created `Person` (`POST /split/persons`) is **invisible** (won't
@@ -120,6 +121,12 @@ and makes you its owner in one call) → `POST /split/persons` for yourself
 and anyone else → `POST /split/spaces/{id}/persons` to link each into the
 space → `POST /split/accounts` per person to give them somewhere to hold
 money.
+
+**Invite another registered user into a space:** owner calls
+`POST /split/spaces/{id}/invites` `{user_id}` → invitee sees it via
+`GET /split/invites` → `POST /split/invites/{space_id}/accept` (or
+`/decline`). Accepting is what actually creates the `SpaceUser` row —
+inviting alone does not grant membership.
 
 **Log a personal expense/income (no splitting):**
 `POST /split/accounts/{account_id}/transactions` with
@@ -166,14 +173,24 @@ across spaces you share with them).
 | `PUT /spaces/{id}` | `{name, description?}` | `SpaceOut` | any member |
 | `DELETE /spaces/{id}` | — | `204` | owner only, else `403` |
 | `GET /spaces/{id}/users` | — | `UserOut[]` | members |
-| `POST /spaces/{id}/users` | query `user_id` | `201` `SpaceUserOut` | owner only; `400` if already a member |
 | `DELETE /spaces/{id}/users/{user_id}` | — | `204` | self or owner; can't remove the owner |
+| `POST /spaces/{id}/invites` | `{user_id}` | `201` `SpaceInviteOut` | owner only; `400` if already a member or already invited |
+| `GET /spaces/{id}/invites` | — | `SpaceInviteOut[]` | owner only; this space's pending (outgoing) invites |
+| `DELETE /spaces/{id}/invites/{user_id}` | — | `204` | owner only; revokes a not-yet-accepted invite |
 | `GET /spaces/{id}/persons` | — | `PersonOut[]` | persons linked here |
 | `POST /spaces/{id}/persons` | query `person_id` | `201` `PersonSpaceOut` | any member; links an existing person |
 | `DELETE /spaces/{id}/persons/{person_id}` | — | `204` | any member; unlink only |
 | `GET /spaces/{id}/transactions` | — | `TransactionDetailOut[]` | with contributions + categories |
 | `GET /spaces/{id}/overview` | — | `SpaceOverviewOut` | users, persons, counts, 5 most recent transactions (each a `TransactionDetailOut`, with contributions + categories) |
 | `GET /spaces/{id}/balances` | — | `PersonBalanceOut[]` | per-person IOU, this space only |
+
+### Invites (`/split/invites`) — the invited user's own view
+
+| Method & path | Body / params | Returns | Notes |
+|---|---|---|---|
+| `GET /invites` | — | `SpaceInviteDetailOut[]` | your own pending invites (`space_id`, `space_name`, `invited_by_user_id`, `created_at`) |
+| `POST /invites/{space_id}/accept` | — | `SpaceUserOut` | deletes the invite, creates the membership (`is_owner: false`); `404` if no such invite |
+| `POST /invites/{space_id}/decline` | — | `204` | deletes the invite without joining; `404` if no such invite |
 
 ### Persons (`/split/persons`)
 
