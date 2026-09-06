@@ -7,6 +7,7 @@ import { TransactionCard } from "@/components/transactions/transaction-card";
 import { groupTransactionsForDisplay } from "@/lib/domain/transaction";
 import { StatBox } from "@/components/ui/stat-box";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton, SkeletonRows, SkeletonStatBoxes } from "@/components/ui/skeleton";
 import { currency } from "@/lib/utils/currency";
 
 export default function PersonOverviewPage() {
@@ -15,7 +16,19 @@ export default function PersonOverviewPage() {
   const { data: summary, isLoading, error } = usePersonSummary(personId);
   const { data: transactions } = usePersonTransactions(personId);
 
-  if (isLoading) return <p className="p-6 text-secondary">Loading…</p>;
+  if (isLoading)
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+        <SkeletonStatBoxes />
+        <div className="mt-6 flex gap-2">
+          <Skeleton className="h-8 w-24 rounded-pill" />
+          <Skeleton className="h-8 w-24 rounded-pill" />
+        </div>
+        <div className="mt-6">
+          <SkeletonRows count={3} />
+        </div>
+      </div>
+    );
   if (error || !summary)
     return <p className="p-6 text-negative">Could not load this person.</p>;
 

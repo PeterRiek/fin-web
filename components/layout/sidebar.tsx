@@ -49,7 +49,7 @@ export function Sidebar() {
       <div className="mt-auto flex items-center justify-between px-2 pt-4 text-sm text-secondary">
         <span className="truncate">{auth?.username}</span>
         <button
-          onClick={logout}
+          onClick={() => confirm("Log out?") && logout()}
           className="rounded-sm p-1.5 text-text/70 transition-colors hover:bg-secondary/20"
           title="Log out"
         >

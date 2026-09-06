@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type RegisterValues } from "@/lib/validation/auth";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { useAuth } from "@/lib/auth/auth-context";
 import { ApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ export default function RegisterPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterValues>({ resolver: zodResolver(registerSchema) });
+  } = useForm<RegisterValues>({ ...LIVE_VALIDATION, resolver: zodResolver(registerSchema) });
 
   async function onSubmit(values: RegisterValues) {
     setFormError(null);
@@ -68,7 +69,14 @@ export default function RegisterPage() {
           />
           <FieldError message={errors.password?.message} />
         </div>
-        {formError && <p className="text-sm text-negative">{formError}</p>}
+        {formError && (
+          <p
+            role="alert"
+            className="rounded-sm border border-negative/40 bg-negative/10 px-3 py-2 text-sm text-negative"
+          >
+            {formError}
+          </p>
+        )}
         <Button type="submit" disabled={isSubmitting} className="mt-2">
           {isSubmitting ? "Creating account…" : "Create account"}
         </Button>

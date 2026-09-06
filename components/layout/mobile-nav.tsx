@@ -6,6 +6,7 @@ import { LogOut } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useMyInvites } from "@/lib/hooks/use-invites";
+import { useIsModalOpen } from "@/lib/hooks/use-modal-open";
 import { NAV_ITEMS } from "./nav-items";
 
 /** Fixed bottom tab bar shown below md, replacing the desktop Sidebar. */
@@ -14,6 +15,11 @@ export function MobileNav() {
   const { logout } = useAuth();
   const { data: invites } = useMyInvites();
   const inviteCount = invites?.length ?? 0;
+  // Hidden (not just covered) while a Modal is open — otherwise its own
+  // fixed positioning can end up rendered on top of the sheet's content.
+  const modalOpen = useIsModalOpen();
+
+  if (modalOpen) return null;
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-secondary/40 bg-background md:hidden">
@@ -39,7 +45,7 @@ export function MobileNav() {
         );
       })}
       <button
-        onClick={logout}
+        onClick={() => confirm("Log out?") && logout()}
         className="flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-medium text-text/70"
       >
         <LogOut size={20} />

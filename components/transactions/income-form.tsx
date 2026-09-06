@@ -14,17 +14,18 @@ import {
 } from "@/lib/hooks/use-transaction-mutations";
 import { transactionAmount } from "@/lib/domain/transaction";
 import { ApiError } from "@/lib/api/errors";
+import { todayIso } from "@/lib/utils/date";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { Button } from "@/components/ui/button";
-import { Input, Label, FieldError } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 import { Expandable } from "@/components/ui/expandable";
 import {
   PersonAccountField,
   type PersonAccountValue,
 } from "./person-account-field";
 import { CategoryPicker } from "./category-picker";
+import { TransactionBasicsFields } from "./transaction-basics-fields";
 import type { TransactionDetailOut } from "@/lib/api/types";
-
-const todayIso = () => new Date().toISOString().slice(0, 10);
 
 export function IncomeForm({
   spaceId,
@@ -68,6 +69,7 @@ export function IncomeForm({
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<TransactionBasicsValues>({
+    ...LIVE_VALIDATION,
     resolver: zodResolver(transactionBasicsSchema),
     defaultValues: editing
       ? {
@@ -119,29 +121,7 @@ export function IncomeForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      <div>
-        <Label htmlFor="income-title">Title</Label>
-        <Input id="income-title" autoFocus {...register("title")} />
-        <FieldError message={errors.title?.message} />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <Label htmlFor="income-amount">Amount</Label>
-          <Input
-            id="income-amount"
-            type="number"
-            step="0.01"
-            inputMode="decimal"
-            {...register("amount", { valueAsNumber: true })}
-          />
-          <FieldError message={errors.amount?.message} />
-        </div>
-        <div>
-          <Label htmlFor="income-date">Date</Label>
-          <Input id="income-date" type="date" {...register("date")} />
-          <FieldError message={errors.date?.message} />
-        </div>
-      </div>
+      <TransactionBasicsFields idPrefix="income" register={register} errors={errors} />
 
       <PersonAccountField
         label="Received by"

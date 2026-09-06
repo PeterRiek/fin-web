@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTransaction } from "@/lib/hooks/use-transactions";
 import { useDeleteTransaction } from "@/lib/hooks/use-transaction-mutations";
 import { TransactionDetailView } from "./transaction-detail-view";
@@ -47,7 +48,20 @@ export function TransactionDetailModal({
         ) : undefined
       }
     >
-      {isLoading && <p className="text-secondary">Loading…</p>}
+      {isLoading && (
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-3 w-16" />
+            <Skeleton className="h-6 w-40" />
+          </div>
+          <div className="flex items-baseline justify-between">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-7 w-20" />
+          </div>
+          <Skeleton className="h-12 w-full rounded-md" />
+          <Skeleton className="h-12 w-full rounded-md" />
+        </div>
+      )}
       {error && (
         <p className="text-negative">Could not load this transaction.</p>
       )}

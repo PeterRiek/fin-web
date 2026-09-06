@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { useRegisterModalOpen } from "@/lib/hooks/use-modal-open";
 
 /**
  * Full-screen sheet on mobile, centered dialog on desktop (>=640px), per
@@ -23,6 +24,19 @@ export function Modal({
   const router = useRouter();
   const close = () => router.back();
 
+  // Tapping Close/backdrop while a form field is focused would otherwise
+  // blur that field first — which is exactly what live-validation (mode:
+  // "onTouched") uses to decide an empty required field should now show its
+  // error. preventDefault() on mousedown (fires for touch too) cancels the
+  // browser's default "shift focus away" behavior, so the field never blurs
+  // and no error flashes on the way out; `click` still fires normally right
+  // after, since it isn't tied to whether focus moved.
+  function keepFocus(e: React.MouseEvent) {
+    e.preventDefault();
+  }
+
+  useRegisterModalOpen();
+
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") close();
@@ -37,6 +51,7 @@ export function Modal({
       <div
         className="absolute inset-0 bg-text/40"
         onClick={close}
+        onMouseDown={keepFocus}
         aria-hidden
       />
       <div className="relative z-10 flex max-h-[90vh] w-full flex-col overflow-y-auto rounded-t-md bg-background sm:max-h-[85vh] sm:max-w-lg sm:rounded-md sm:border sm:border-secondary/40 sm:shadow-xl">
@@ -46,6 +61,7 @@ export function Modal({
             {actions}
             <button
               onClick={close}
+              onMouseDown={keepFocus}
               className="rounded-sm p-1.5 text-text/70 transition-colors hover:bg-secondary/20"
               aria-label="Close"
             >

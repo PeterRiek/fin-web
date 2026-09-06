@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { useAuth } from "@/lib/auth/auth-context";
 import { ApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ export default function LoginPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
+  } = useForm<LoginValues>({ ...LIVE_VALIDATION, resolver: zodResolver(loginSchema) });
 
   async function onSubmit(values: LoginValues) {
     setFormError(null);
@@ -27,9 +28,14 @@ export default function LoginPage() {
       await login(values.username, values.password);
       router.replace("/spaces");
     } catch (err) {
-      setFormError(
-        err instanceof ApiError ? err.message : "Could not log in."
-      );
+      // 401 here means bad credentials, not an expired session — the backend's
+      // exact wording isn't guaranteed, so this is worded explicitly rather
+      // than relying on err.message.
+      if (err instanceof ApiError && err.status === 401) {
+        setFormError("Incorrect username or password.");
+      } else {
+        setFormError(err instanceof ApiError ? err.message : "Could not log in.");
+      }
     }
   }
 
@@ -56,7 +62,14 @@ export default function LoginPage() {
           />
           <FieldError message={errors.password?.message} />
         </div>
-        {formError && <p className="text-sm text-negative">{formError}</p>}
+        {formError && (
+          <p
+            role="alert"
+            className="rounded-sm border border-negative/40 bg-negative/10 px-3 py-2 text-sm text-negative"
+          >
+            {formError}
+          </p>
+        )}
         <Button type="submit" disabled={isSubmitting} className="mt-2">
           {isSubmitting ? "Logging in…" : "Log in"}
         </Button>

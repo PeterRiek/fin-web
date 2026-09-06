@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { spaceSchema, type SpaceValues } from "@/lib/validation/space";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { useCreateSpace } from "@/lib/hooks/use-spaces";
 import { ApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ export function NewSpaceForm({
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<SpaceValues>({ resolver: zodResolver(spaceSchema) });
+  } = useForm<SpaceValues>({ ...LIVE_VALIDATION, resolver: zodResolver(spaceSchema) });
 
   async function onSubmit(values: SpaceValues) {
     setFormError(null);

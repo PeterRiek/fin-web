@@ -5,6 +5,7 @@ import { CheckCircle2, LayoutGrid } from "lucide-react";
 import { usePersonSummary, usePersonSpaceBalances } from "@/lib/hooks/use-persons";
 import { BalanceRow } from "@/components/spaces/balance-row";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { currency } from "@/lib/utils/currency";
 import { cn } from "@/lib/utils/cn";
 
@@ -20,6 +21,11 @@ export default function PersonBalancesPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       <h2 className="mb-3 text-base font-semibold text-text">Net balance</h2>
+      {!summary && (
+        <div className="mb-8 rounded-md border border-secondary/40 bg-background p-4">
+          <Skeleton className="h-8 w-48" />
+        </div>
+      )}
       {summary && (
         <div className="mb-8 rounded-md border border-secondary/40 bg-background p-4">
           <span
@@ -39,7 +45,7 @@ export default function PersonBalancesPage() {
       )}
 
       <h2 className="mb-3 text-base font-semibold text-text">By space</h2>
-      {isLoading && <p className="text-secondary">Loading…</p>}
+      {isLoading && <SkeletonRows count={3} />}
       {error && <p className="text-negative">Could not load per-space balances.</p>}
       {spaceBalances && spaceBalances.length === 0 && (
         <EmptyState icon={LayoutGrid} message="Not in any shared spaces yet." />

@@ -18,8 +18,10 @@ import {
 } from "@/lib/domain/split";
 import { transactionAmount, payerContributions } from "@/lib/domain/transaction";
 import { ApiError } from "@/lib/api/errors";
+import { todayIso } from "@/lib/utils/date";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { Button } from "@/components/ui/button";
-import { Input, Label, FieldError } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 import { Expandable } from "@/components/ui/expandable";
 import {
   PersonAccountField,
@@ -27,9 +29,8 @@ import {
 } from "./person-account-field";
 import { SplitEditor, type EditableSplitRow } from "./split-editor";
 import { CategoryPicker } from "./category-picker";
+import { TransactionBasicsFields } from "./transaction-basics-fields";
 import type { PersonOut, TransactionDetailOut } from "@/lib/api/types";
-
-const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** Reconstructs the split editor's state from a saved transaction, matching contributions to persons by name. */
 function splitFromTransaction(
@@ -119,6 +120,7 @@ export function ExpenseForm({
     control,
     formState: { errors, isSubmitting },
   } = useForm<TransactionBasicsValues>({
+    ...LIVE_VALIDATION,
     resolver: zodResolver(transactionBasicsSchema),
     defaultValues: editing
       ? {
@@ -178,29 +180,7 @@ export function ExpenseForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      <div>
-        <Label htmlFor="expense-title">Title</Label>
-        <Input id="expense-title" autoFocus {...register("title")} />
-        <FieldError message={errors.title?.message} />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <Label htmlFor="expense-amount">Amount</Label>
-          <Input
-            id="expense-amount"
-            type="number"
-            step="0.01"
-            inputMode="decimal"
-            {...register("amount", { valueAsNumber: true })}
-          />
-          <FieldError message={errors.amount?.message} />
-        </div>
-        <div>
-          <Label htmlFor="expense-date">Date</Label>
-          <Input id="expense-date" type="date" {...register("date")} />
-          <FieldError message={errors.date?.message} />
-        </div>
-      </div>
+      <TransactionBasicsFields idPrefix="expense" register={register} errors={errors} />
 
       <PersonAccountField
         label="Paid by"

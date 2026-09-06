@@ -7,6 +7,7 @@ import { usePersonAccounts } from "@/lib/hooks/use-persons";
 import { useAccountBalance } from "@/lib/hooks/use-accounts";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SkeletonRows } from "@/components/ui/skeleton";
 import { currency } from "@/lib/utils/currency";
 
 function AccountRow({ accountId, name }: { accountId: number; name: string }) {
@@ -37,7 +38,7 @@ export default function PersonAccountsPage() {
       <div className="pt-6">
         <h2 className="mb-6 text-lg font-semibold text-text">Accounts</h2>
 
-        {isLoading && <p className="text-secondary">Loading…</p>}
+        {isLoading && <SkeletonRows count={3} avatar={false} />}
         {error && <p className="text-negative">Could not load accounts.</p>}
         {accounts && accounts.length === 0 && (
           <EmptyState icon={Landmark} message="No accounts yet." />

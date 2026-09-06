@@ -4,6 +4,7 @@ import { Mail } from "lucide-react";
 import { useMyInvites } from "@/lib/hooks/use-invites";
 import { InviteCard } from "@/components/spaces/invite-card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 export default function InvitesPage() {
   const { data: invites, isLoading, error } = useMyInvites();
@@ -12,7 +13,7 @@ export default function InvitesPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       <h1 className="mb-6 text-2xl font-semibold text-text">Invites</h1>
 
-      {isLoading && <p className="text-secondary">Loading…</p>}
+      {isLoading && <SkeletonRows count={2} avatar={false} />}
       {error && <p className="text-negative">Could not load invites.</p>}
 
       {invites && invites.length === 0 && (

@@ -7,6 +7,7 @@ import {
   transferMetaSchema,
   type TransferMetaValues,
 } from "@/lib/validation/transaction";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { useUpdateTransferMeta } from "@/lib/hooks/use-transaction-mutations";
 import { useTransaction } from "@/lib/hooks/use-transactions";
 import { ApiError } from "@/lib/api/errors";
@@ -38,6 +39,7 @@ export function EditTransferMetaForm({
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<TransferMetaValues>({
+    ...LIVE_VALIDATION,
     resolver: zodResolver(transferMetaSchema),
     defaultValues: {
       title: tx.title,

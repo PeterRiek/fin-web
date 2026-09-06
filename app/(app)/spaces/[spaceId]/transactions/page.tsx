@@ -15,6 +15,7 @@ import {
 } from "@/lib/domain/transaction";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 export default function SpaceTransactionsPage() {
   const params = useParams<{ spaceId: string }>();
@@ -37,7 +38,7 @@ export default function SpaceTransactionsPage() {
       <div className="pt-6">
         <h2 className="mb-6 text-lg font-semibold text-text">Transactions</h2>
 
-        {isLoading && <p className="text-secondary">Loading…</p>}
+        {isLoading && <SkeletonRows count={4} />}
         {error && <p className="text-negative">Could not load transactions.</p>}
 
         {items.length > 0 && (

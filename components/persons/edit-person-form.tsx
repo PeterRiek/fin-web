@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Trash2 } from "lucide-react";
 import { personSchema, type PersonValues } from "@/lib/validation/person";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { useUpdatePerson, useDeletePerson } from "@/lib/hooks/use-persons";
 import { ApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ export function EditPersonForm({
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<PersonValues>({
+    ...LIVE_VALIDATION,
     resolver: zodResolver(personSchema),
     defaultValues: { name: person.name },
   });

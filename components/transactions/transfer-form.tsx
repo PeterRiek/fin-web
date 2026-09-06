@@ -10,16 +10,17 @@ import {
 import { useSpacePersons } from "@/lib/hooks/use-spaces";
 import { useCreateTransfer } from "@/lib/hooks/use-transaction-mutations";
 import { ApiError } from "@/lib/api/errors";
+import { todayIso } from "@/lib/utils/date";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { Button } from "@/components/ui/button";
-import { Input, Label, FieldError } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 import { Expandable } from "@/components/ui/expandable";
 import {
   PersonAccountField,
   type PersonAccountValue,
 } from "./person-account-field";
 import { CategoryPicker } from "./category-picker";
-
-const todayIso = () => new Date().toISOString().slice(0, 10);
+import { TransactionBasicsFields } from "./transaction-basics-fields";
 
 export function TransferForm({
   spaceId,
@@ -47,6 +48,7 @@ export function TransferForm({
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<TransactionBasicsValues>({
+    ...LIVE_VALIDATION,
     resolver: zodResolver(transactionBasicsSchema),
     defaultValues: { date: todayIso() },
   });
@@ -81,29 +83,7 @@ export function TransferForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-      <div>
-        <Label htmlFor="transfer-title">Title</Label>
-        <Input id="transfer-title" autoFocus {...register("title")} />
-        <FieldError message={errors.title?.message} />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <Label htmlFor="transfer-amount">Amount</Label>
-          <Input
-            id="transfer-amount"
-            type="number"
-            step="0.01"
-            inputMode="decimal"
-            {...register("amount", { valueAsNumber: true })}
-          />
-          <FieldError message={errors.amount?.message} />
-        </div>
-        <div>
-          <Label htmlFor="transfer-date">Date</Label>
-          <Input id="transfer-date" type="date" {...register("date")} />
-          <FieldError message={errors.date?.message} />
-        </div>
-      </div>
+      <TransactionBasicsFields idPrefix="transfer" register={register} errors={errors} />
 
       <PersonAccountField label="From: sender" persons={persons} value={from} onChange={setFrom} />
       <PersonAccountField label="To: recipient" persons={persons} value={to} onChange={setTo} />

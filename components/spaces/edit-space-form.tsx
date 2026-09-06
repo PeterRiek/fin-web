@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Trash2 } from "lucide-react";
 import { spaceSchema, type SpaceValues } from "@/lib/validation/space";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { useUpdateSpace, useDeleteSpace } from "@/lib/hooks/use-spaces";
 import { ApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ export function EditSpaceForm({
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<SpaceValues>({
+    ...LIVE_VALIDATION,
     resolver: zodResolver(spaceSchema),
     defaultValues: { name: space.name, description: space.description ?? "" },
   });

@@ -6,6 +6,7 @@ import { useSpaces } from "@/lib/hooks/use-spaces";
 import { SpaceCard } from "@/components/spaces/space-card";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 export default function SpacesPage() {
   const { data: spaces, isLoading, error } = useSpaces();
@@ -15,7 +16,7 @@ export default function SpacesPage() {
       <div className="pt-6">
         <h1 className="mb-6 text-2xl font-semibold text-text">Spaces</h1>
 
-        {isLoading && <p className="text-secondary">Loading…</p>}
+        {isLoading && <SkeletonRows count={4} avatar={false} />}
         {error && <p className="text-negative">Could not load spaces.</p>}
 
         {spaces && spaces.length === 0 && (

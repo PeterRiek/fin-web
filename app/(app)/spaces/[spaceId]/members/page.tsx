@@ -9,6 +9,7 @@ import { UserCard } from "@/components/spaces/user-card";
 import { InviteUserForm } from "@/components/spaces/invite-user-form";
 import { PendingInviteRow } from "@/components/spaces/pending-invite-row";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 export default function SpaceMembersPage() {
   const params = useParams<{ spaceId: string }>();
@@ -19,7 +20,7 @@ export default function SpaceMembersPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
-      {isLoading && <p className="text-secondary">Loading…</p>}
+      {isLoading && <SkeletonRows count={4} />}
       {error && <p className="text-negative">Could not load members.</p>}
 
       {data && (

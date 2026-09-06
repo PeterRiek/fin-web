@@ -5,6 +5,7 @@ import { Users } from "lucide-react";
 import { usePersons } from "@/lib/hooks/use-persons";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 export default function PersonsPage() {
   const { data: persons, isLoading, error } = usePersons();
@@ -13,7 +14,7 @@ export default function PersonsPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       <h1 className="mb-6 text-2xl font-semibold text-text">Persons</h1>
 
-      {isLoading && <p className="text-secondary">Loading…</p>}
+      {isLoading && <SkeletonRows count={4} />}
       {error && <p className="text-negative">Could not load persons.</p>}
       {persons && persons.length === 0 && (
         <EmptyState

@@ -10,13 +10,26 @@ import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { StatBox } from "@/components/ui/stat-box";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton, SkeletonRows, SkeletonStatBoxes } from "@/components/ui/skeleton";
 
 export default function SpaceOverviewPage() {
   const params = useParams<{ spaceId: string }>();
   const spaceId = Number(params.spaceId);
   const { data, isLoading, error } = useSpaceOverview(spaceId);
 
-  if (isLoading) return <p className="p-6 text-secondary">Loading…</p>;
+  if (isLoading)
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+        <SkeletonStatBoxes />
+        <div className="mt-6 flex gap-2">
+          <Skeleton className="h-8 w-24 rounded-pill" />
+          <Skeleton className="h-8 w-24 rounded-pill" />
+        </div>
+        <div className="mt-6">
+          <SkeletonRows count={3} />
+        </div>
+      </div>
+    );
   if (error || !data)
     return <p className="p-6 text-negative">Could not load this space.</p>;
 

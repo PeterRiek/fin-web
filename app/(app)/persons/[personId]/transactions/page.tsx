@@ -13,6 +13,7 @@ import {
   groupTransactionsForDisplay,
 } from "@/lib/domain/transaction";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SkeletonRows } from "@/components/ui/skeleton";
 
 export default function PersonTransactionsPage() {
   const params = useParams<{ personId: string }>();
@@ -34,7 +35,7 @@ export default function PersonTransactionsPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       <h2 className="mb-6 text-lg font-semibold text-text">Transactions</h2>
 
-      {isLoading && <p className="text-secondary">Loading…</p>}
+      {isLoading && <SkeletonRows count={4} />}
       {error && <p className="text-negative">Could not load transactions.</p>}
 
       {items.length > 0 && (

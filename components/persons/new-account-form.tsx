@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { LIVE_VALIDATION } from "@/lib/validation/form-mode";
 import { useCreateAccount } from "@/lib/hooks/use-accounts";
 import { ApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export function NewAccountForm({
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>();
+  } = useForm<FormValues>(LIVE_VALIDATION);
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
