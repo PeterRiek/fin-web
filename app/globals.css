@@ -8,6 +8,10 @@
   --accent: #887d4e;
   --positive: #3f7d4a;
   --negative: #a83e3e;
+  /* Baked-in alpha (not a Tailwind /opacity modifier): those compile to
+     color-mix(), which iOS < 16.2 doesn't support — it falls back to a fully
+     opaque --text, turning this into a solid backdrop instead of a dimmer. */
+  --backdrop: rgba(26, 25, 20, 0.4);
 
   --avatar-olive: #887d4e;
   --avatar-terracotta: #a8623f;
@@ -31,6 +35,7 @@
     --accent: #b1a677;
     --positive: #7cbf87;
     --negative: #d98080;
+    --backdrop: rgba(235, 234, 229, 0.4);
 
     --avatar-olive: #b1a677;
     --avatar-terracotta: #cf9575;
@@ -50,6 +55,7 @@
   --accent: #887d4e;
   --positive: #3f7d4a;
   --negative: #a83e3e;
+  --backdrop: rgba(26, 25, 20, 0.4);
 
   --avatar-olive: #887d4e;
   --avatar-terracotta: #a8623f;
@@ -68,6 +74,7 @@
   --accent: #b1a677;
   --positive: #7cbf87;
   --negative: #d98080;
+  --backdrop: rgba(235, 234, 229, 0.4);
 
   --avatar-olive: #b1a677;
   --avatar-terracotta: #cf9575;
@@ -86,6 +93,7 @@
   --color-accent: var(--accent);
   --color-positive: var(--positive);
   --color-negative: var(--negative);
+  --color-backdrop: var(--backdrop);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);

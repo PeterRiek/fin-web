@@ -49,7 +49,7 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <div
-        className="absolute inset-0 bg-text/40"
+        className="absolute inset-0 bg-backdrop"
         onClick={close}
         onMouseDown={keepFocus}
         aria-hidden
