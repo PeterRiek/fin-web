@@ -318,6 +318,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/split/spaces/{space_id}/persons/{person_id}/settlement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Space Person Settlement */
+        get: operations["get_space_person_settlement_split_spaces__space_id__persons__person_id__settlement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/split/invites": {
         parameters: {
             query?: never;
@@ -717,6 +734,15 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** PersonDebtOut */
+        PersonDebtOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Amount */
+            amount: number;
+        };
         /** PersonOut */
         PersonOut: {
             /** Id */
@@ -741,6 +767,19 @@ export interface components {
             accounts: components["schemas"]["AccountOut"][];
             /** Transaction Count */
             transaction_count: number;
+        };
+        /** SettlementOut */
+        SettlementOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Net Balance */
+            net_balance: number;
+            /** Owed To You */
+            owed_to_you: components["schemas"]["PersonDebtOut"][];
+            /** You Owe */
+            you_owe: components["schemas"]["PersonDebtOut"][];
         };
         /** SimpleTransactionCreate */
         SimpleTransactionCreate: {
@@ -1800,6 +1839,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PersonBalanceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_space_person_settlement_split_spaces__space_id__persons__person_id__settlement_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+                space_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementOut"];
                 };
             };
             /** @description Validation Error */

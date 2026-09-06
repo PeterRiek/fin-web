@@ -9,6 +9,7 @@ import {
   deleteSpace,
   getSpaceOverview,
   getSpaceBalances,
+  getSpacePersonSettlement,
   getSpaceTransactions,
   getSpaceUsers,
   getSpacePersons,
@@ -41,6 +42,14 @@ export function useSpaceBalances(spaceId: number) {
     queryKey: ["spaces", spaceId, "balances"],
     queryFn: () => getSpaceBalances(spaceId),
     enabled: Number.isFinite(spaceId),
+  });
+}
+
+export function useSpacePersonSettlement(spaceId: number, personId: number | null) {
+  return useQuery({
+    queryKey: ["spaces", spaceId, "persons", personId, "settlement"],
+    queryFn: () => getSpacePersonSettlement(spaceId, personId as number),
+    enabled: Number.isFinite(spaceId) && personId !== null,
   });
 }
 

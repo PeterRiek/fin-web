@@ -5,6 +5,7 @@ import type {
   SpaceSummaryOut,
   SpaceOverviewOut,
   PersonBalanceOut,
+  SettlementOut,
   TransactionDetailOut,
   UserOut,
   PersonOut,
@@ -55,6 +56,16 @@ export async function getSpaceOverview(spaceId: number): Promise<SpaceOverviewOu
 export async function getSpaceBalances(spaceId: number): Promise<PersonBalanceOut[]> {
   const res = await rawApi.GET("/split/spaces/{space_id}/balances", {
     params: { path: { space_id: spaceId } },
+  });
+  return unwrap(res);
+}
+
+export async function getSpacePersonSettlement(
+  spaceId: number,
+  personId: number
+): Promise<SettlementOut> {
+  const res = await rawApi.GET("/split/spaces/{space_id}/persons/{person_id}/settlement", {
+    params: { path: { space_id: spaceId, person_id: personId } },
   });
   return unwrap(res);
 }
